@@ -1,0 +1,2934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f4c5c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TripBudget" />
+  <link rel="manifest" href="manifest.json" />
+  <title>TripBudget — Family Holiday Budget Tracker</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #0f4c5c;
+      --primary-light: #1a697d;
+      --accent: #c87d2e;
+      --accent-soft: #fef6eb;
+      --surface: #f4f8f9;
+      --border: #d4e3e7;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f0f5f6;
+      color: #1f2937;
+    }
+    .tab-active {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+    .tab-inactive {
+      background-color: transparent;
+      color: #374151;
+    }
+    .tab-inactive:hover {
+      background-color: #e4eef0;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(15, 76, 92, 0.06);
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-12">
+  <!-- AUTH VIEW (Login & Register) -->
+  <div id="authView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-b from-[#0f4c5c] via-[#135a6c] to-[#f0f5f6]">
+    <div class="bg-white rounded-2xl shadow-xl border border-[#d4e3e7] max-w-md w-full overflow-hidden">
+      <div class="bg-[#0f4c5c] px-6 py-5 text-white">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">21 Dec 2026 – 10 Jan 2027 · Family Holiday</div>
+        <h1 class="text-xl font-bold mt-0.5">TripBudget</h1>
+        <p class="text-xs text-teal-100 mt-1">Sign in or register Nicolas &amp; Candice to track cash spend together.</p>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-2 rounded-xl bg-[#f0f5f6] p-1 border border-[#d4e3e7]">
+          <button id="authTabLogin" type="button" class="py-2 rounded-lg text-xs font-semibold bg-[#0f4c5c] text-white transition">Sign In</button>
+          <button id="authTabRegister" type="button" class="py-2 rounded-lg text-xs font-semibold text-gray-700 transition">Create Account</button>
+        </div>
+
+        <form id="loginForm" class="space-y-3">
+          <div>
+            <label for="loginEmail" class="block text-xs font-semibold text-gray-700 mb-1">Email</label>
+            <input id="loginEmail" type="email" required placeholder="nicolas@example.com" class="w-full rounded-lg border border-[#d4e3e7] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
+          </div>
+          <div>
+            <label for="loginPassword" class="block text-xs font-semibold text-gray-700 mb-1">Password</label>
+            <input id="loginPassword" type="password" required placeholder="Enter password" class="w-full rounded-lg border border-[#d4e3e7] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
+          </div>
+          <div id="loginError" class="hidden text-xs text-red-600 font-medium"></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0f4c5c] hover:bg-[#1a697d] text-white text-sm font-semibold transition">Sign In</button>
+        </form>
+
+        <form id="registerForm" class="hidden space-y-3">
+          <div>
+            <label for="regName" class="block text-xs font-semibold text-gray-700 mb-1">Name</label>
+            <input id="regName" type="text" required placeholder="e.g. Candice" class="w-full rounded-lg border border-[#d4e3e7] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
+          </div>
+          <div>
+            <label for="regEmail" class="block text-xs font-semibold text-gray-700 mb-1">Email</label>
+            <input id="regEmail" type="email" required placeholder="candice@example.com" class="w-full rounded-lg border border-[#d4e3e7] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
+          </div>
+          <div>
+            <label for="regPassword" class="block text-xs font-semibold text-gray-700 mb-1">Password (min 6 chars)</label>
+            <input id="regPassword" type="password" minlength="6" required placeholder="Choose a password" class="w-full rounded-lg border border-[#d4e3e7] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
+          </div>
+          <div id="regError" class="hidden text-xs text-red-600 font-medium"></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#c87d2e] hover:bg-[#b06d25] text-white text-sm font-semibold transition">Create Account</button>
+        </form>
+
+        <p class="text-[11px] text-gray-500 text-center leading-relaxed">
+          Accounts are stored locally in this browser. To share entries between phones, connect your Google Sheet Web App URL inside <strong>Cash &amp; FX</strong>.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div id="appShell" class="hidden">
+  <!-- Header -->
+  <header class="bg-[#0f4c5c] text-white shadow-sm sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div id="headerSubtitle" class="text-[11px] font-semibold uppercase tracking-wider text-amber-300 leading-tight truncate">
+          21 Dec 2026 – 10 Jan 2027 · 20 Nights
+        </div>
+        <div class="flex items-center gap-2 min-w-0">
+          <h1 id="headerTitle" class="text-lg sm:text-xl font-bold truncate leading-snug">
+            Thailand Family Budget
+          </h1>
+          <button id="btnTripSwitcher" type="button" class="shrink-0 px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-[11px] font-semibold text-white transition" title="Switch or add a holiday">
+            ▾ Trips
+          </button>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="text-right">
+          <div class="text-[11px] text-teal-100">Cash Pool Left</div>
+          <div id="headerRemaining" class="text-lg sm:text-xl font-extrabold tabular-nums text-white leading-tight">฿53,265</div>
+          <div id="headerRemainingZar" class="text-[11px] text-teal-100 tabular-nums">~R 27,581</div>
+        </div>
+        <div class="hidden sm:flex flex-col items-end border-l border-teal-700 pl-3">
+          <span id="headerUser" class="text-xs font-semibold text-amber-200 max-w-[110px] truncate">Guest</span>
+          <button id="btnLogout" type="button" class="text-[11px] text-teal-100 hover:text-white underline">Sign Out</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Single-line Navigation -->
+    <nav class="bg-white border-b border-[#d4e3e7]" aria-label="Primary">
+      <div class="max-w-4xl mx-auto px-2 sm:px-4 py-1.5 flex items-center gap-1 overflow-x-auto">
+        <button data-tab="overview" class="nav-btn tab-active px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex-1 text-center">Overview</button>
+        <button data-tab="log" class="nav-btn tab-inactive px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex-1 text-center">Log Spend</button>
+        <button id="navMassages" data-tab="massages" class="nav-btn tab-inactive px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex-1 text-center">Massages</button>
+        <button data-tab="cash" class="nav-btn tab-inactive px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex-1 text-center">Cash &amp; FX</button>
+        <button data-tab="master" class="nav-btn tab-inactive px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex-1 text-center">Master</button>
+        <button id="navGuide" data-tab="guide" class="nav-btn tab-inactive px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex-1 text-center">Trip Guide</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 pt-4 space-y-4">
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="space-y-4">
+      <!-- Hotel Switcher Banner (Thailand trip) -->
+      <div id="hotelSwitcherCard" class="card p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wide text-[#c87d2e]">Active Hotel Allowance</div>
+          <div id="hotelMetaTitle" class="text-sm font-bold text-[#0f4c5c]">Southern Lanta Resort · 13 nights</div>
+          <div id="hotelMetaSub" class="text-xs text-gray-600">Includes daily breakfast &amp; 31 Dec NYE gala dinner</div>
+        </div>
+        <div class="inline-flex rounded-xl bg-[#f0f5f6] p-1 border border-[#d4e3e7] self-start sm:self-center">
+          <button id="btnHotelKL" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-gray-700">Khao Lak (7n)</button>
+          <button id="btnHotelLanta" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-[#0f4c5c] text-white">Koh Lanta (13n)</button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="card p-3.5">
+          <div class="text-[11px] font-medium text-gray-500">All-In / Person / Day</div>
+          <div id="kpiAllInPerson" class="text-xl font-extrabold text-[#0f4c5c] tabular-nums mt-0.5">฿962</div>
+          <div id="kpiAllInPersonSub" class="text-[11px] text-gray-500 tabular-nums">~R 498 (฿2,885 family)</div>
+        </div>
+        <div class="card p-3.5">
+          <div class="text-[11px] font-medium text-gray-500">Food + Drink + Massage</div>
+          <div id="kpiCorePerson" class="text-xl font-extrabold text-[#c87d2e] tabular-nums mt-0.5">฿591</div>
+          <div id="kpiCorePersonSub" class="text-[11px] text-gray-500 tabular-nums">~R 306 (฿1,772 family)</div>
+        </div>
+        <div class="card p-3.5">
+          <div class="text-[11px] font-medium text-gray-500">Spent So Far</div>
+          <div id="kpiSpent" class="text-xl font-extrabold text-gray-900 tabular-nums mt-0.5">฿0</div>
+          <div id="kpiSpentSub" class="text-[11px] text-gray-500 tabular-nums">~R 0 · 0 logged</div>
+        </div>
+        <div class="card p-3.5">
+          <div class="text-[11px] font-medium text-gray-500">Massages Left</div>
+          <div id="kpiMassages" class="text-xl font-extrabold text-[#0f4c5c] tabular-nums mt-0.5">18–22 hrs</div>
+          <div id="kpiMassagesSub" class="text-[11px] text-gray-500 tabular-nums">+2 free in Khao Lak</div>
+        </div>
+      </div>
+
+      <!-- Category Bars + Doughnut Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+        <div class="card p-4 lg:col-span-3 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-[#0f4c5c]">Spending Pools (Excl. Transfers)</h2>
+            <span id="totalPoolLabel" class="text-xs font-semibold text-gray-500 tabular-nums">฿53,265 pool</span>
+          </div>
+          <div id="categoryBars" class="space-y-3"></div>
+        </div>
+
+        <div class="card p-4 lg:col-span-2 flex flex-col">
+          <h2 class="text-sm font-bold text-[#0f4c5c] mb-2">Remaining Pool Breakdown</h2>
+          <div class="relative h-64 flex-1">
+            <canvas id="budgetChart"></canvas>
+          </div>
+          <div class="text-[11px] text-center text-gray-500 mt-2">
+            FX: $1 = <span id="chartUsdRate">฿33.60</span> town · ฿1 = <span id="chartZarRate">R 0.5178</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Safe to Spend Today + Burn Rate -->
+      <div class="card p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-[#0f4c5c]">Safe to Spend Today (Burn-Rate Meter)</h2>
+            <p class="text-xs text-gray-500">Unspent cash rolls forward automatically across your 20 nights</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <label for="tripDaySelect" class="font-semibold text-gray-600">Trip Day:</label>
+            <select id="tripDaySelect" class="rounded-lg border border-[#d4e3e7] px-2 py-1 bg-white font-semibold text-[#0f4c5c] tabular-nums"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 text-center">
+          <div class="p-2.5 rounded-xl bg-[#f4f8f9] border border-[#d4e3e7]">
+            <div class="text-[11px] text-gray-500">Daily Target</div>
+            <div id="burnTarget" class="text-base sm:text-lg font-extrabold text-[#0f4c5c] tabular-nums">฿2,885</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-[#f4f8f9] border border-[#d4e3e7]">
+            <div class="text-[11px] text-gray-500">Cash vs Card</div>
+            <div id="burnCashCard" class="text-sm sm:text-base font-extrabold text-gray-900 tabular-nums mt-0.5">฿0 / ฿0</div>
+          </div>
+          <div id="burnStatusBox" class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div id="burnStatusLabel" class="text-[11px] text-emerald-700 font-semibold">Ahead / Rollover</div>
+            <div id="burnVariance" class="text-base sm:text-lg font-extrabold text-emerald-700 tabular-nums">+฿2,885</div>
+          </div>
+        </div>
+        <div id="dailyPerksStrip" class="text-[11px] px-3 py-2 rounded-lg bg-[#fef6eb] border border-[#f2d4ab] text-[#7c420c] font-medium"></div>
+      </div>
+
+      <!-- Day-by-Day Spending Breakdown -->
+      <div class="card p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-[#0f4c5c]">Day-by-Day Breakdown (21 Dec – 10 Jan)</h2>
+            <p class="text-[11px] text-gray-500">Auto-tagged by date: Khao Lak (Days 1–7) vs. Koh Lanta (Days 8–20)</p>
+          </div>
+          <button type="button" id="btnToggleDays" class="px-2.5 py-1 rounded-lg border border-[#d4e3e7] text-[11px] font-semibold text-[#0f4c5c] hover:bg-[#f4f8f9] transition">Show All 20 Days</button>
+        </div>
+        <div id="dailyBreakdownWrap" class="overflow-x-auto">
+          <table class="w-full text-xs">
+            <thead>
+              <tr class="border-b border-[#d4e3e7] text-left text-gray-500">
+                <th class="py-1.5 pr-2">Day / Date</th>
+                <th class="py-1.5 pr-2">Hotel</th>
+                <th class="py-1.5 pr-2 text-right">Target</th>
+                <th class="py-1.5 pr-2 text-right">Cash</th>
+                <th class="py-1.5 pr-2 text-right">Card</th>
+                <th class="py-1.5 text-right">Var</th>
+              </tr>
+            </thead>
+            <tbody id="dailyBreakdownBody" class="divide-y divide-[#eef4f6] tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Excursion Planner -->
+      <div class="card p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-[#0f4c5c]">Excursion Planner</h2>
+            <p id="excPlannerSub" class="text-xs text-gray-500 tabular-nums">Track planned trips against your Excursions pool</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="newExcName" type="text" placeholder="Trip name" class="rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-xs w-32 sm:w-40" />
+            <input id="newExcCost" type="number" min="0" step="50" placeholder="THB" class="rounded-lg border border-[#d4e3e7] px-2 py-1.5 text-xs w-20 tabular-nums" />
+            <button id="btnAddExc" type="button" class="px-2.5 py-1.5 rounded-lg bg-[#0f4c5c] text-white text-xs font-semibold hover:bg-[#1a697d]">Add</button>
+          </div>
+        </div>
+        <div id="excursionList" class="space-y-1.5"></div>
+      </div>
+
+      <!-- Amy's Mini Allowance Tracker -->
+      <div class="card p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-[#0f4c5c]">Amy's Mini Allowance Tracker</h2>
+            <p id="amySub" class="text-xs text-gray-500 tabular-nums">Souvenirs, ice creams &amp; beach treats</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <label for="amyAllowInput" class="text-gray-600 font-semibold">Budget:</label>
+            <input id="amyAllowInput" type="number" min="0" step="100" class="w-20 rounded-lg border border-[#d4e3e7] px-2 py-1 text-xs tabular-nums" />
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-semibold text-gray-700" id="amyLeftText">฿1,500 left (~R 777)</span>
+            <span class="text-gray-500 tabular-nums" id="amySpentText">฿0 spent</span>
+          </div>
+          <div class="h-2.5 rounded-full bg-[#eaf1f3] overflow-hidden">
+            <div id="amyBar" class="h-full rounded-full bg-[#c87d2e] transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+          <input id="amyItemInput" type="text" placeholder="Treat or souvenir" class="flex-1 min-w-[130px] rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-xs" />
+          <input id="amyAmtInput" type="number" min="1" step="5" placeholder="THB" class="w-20 rounded-lg border border-[#d4e3e7] px-2 py-1.5 text-xs tabular-nums" />
+          <label class="flex items-center gap-1 text-[11px] text-gray-600 whitespace-nowrap">
+            <input id="amySyncMain" type="checkbox" checked class="accent-[#0f4c5c]" />
+            Log to Buffer
+          </label>
+          <button id="btnAddAmy" type="button" class="px-3 py-1.5 rounded-lg bg-[#c87d2e] hover:bg-[#b06d25] text-white text-xs font-semibold transition">Add</button>
+        </div>
+        <div id="amyList" class="space-y-1"></div>
+      </div>
+
+      <!-- Quick Log CTA -->
+      <div class="card p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-[#f4f8f9]">
+        <div>
+          <div class="text-sm font-bold text-[#0f4c5c]">Ready to track a meal, 7-Eleven run, or massage?</div>
+          <div class="text-xs text-gray-600">Everything saves automatically on this device. Export JSON anytime to share with Candice.</div>
+        </div>
+        <button type="button" id="btnJumpLog" class="px-4 py-2 rounded-xl bg-[#0f4c5c] hover:bg-[#1a697d] text-white text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+          + Log Expense
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 2: LOG EXPENSE -->
+    <section id="tab-log" class="hidden space-y-4">
+      <!-- Quick THB <-> ZAR Converter & Tip Helper -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-[#0f4c5c]">Quick THB &harr; ZAR Converter &amp; Tip Helper</h2>
+          <span id="calcRateLabel" class="text-[11px] text-gray-500 tabular-nums">฿1 = R 0.5178</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label for="calcThb" class="block text-[11px] font-semibold text-gray-600 mb-1">THB (฿)</label>
+            <input id="calcThb" type="number" placeholder="e.g. 500" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-sm tabular-nums" />
+          </div>
+          <div>
+            <label for="calcZar" class="block text-[11px] font-semibold text-gray-600 mb-1">ZAR (R)</label>
+            <input id="calcZar" type="number" placeholder="e.g. 259" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-sm tabular-nums" />
+          </div>
+          <div class="col-span-2 flex items-end gap-1.5 flex-wrap">
+            <span class="text-[11px] font-semibold text-gray-500 mr-1 pb-2">Tip:</span>
+            <button type="button" data-tip="0.05" class="tip-btn px-2.5 py-1.5 rounded-lg bg-[#f4f8f9] border border-[#d4e3e7] text-xs font-semibold text-[#0f4c5c]">5%</button>
+            <button type="button" data-tip="0.10" class="tip-btn px-2.5 py-1.5 rounded-lg bg-[#f4f8f9] border border-[#d4e3e7] text-xs font-semibold text-[#0f4c5c]">10%</button>
+            <button type="button" id="btnTipRound" class="px-2.5 py-1.5 rounded-lg bg-[#f4f8f9] border border-[#d4e3e7] text-xs font-semibold text-[#0f4c5c]">Round ฿100</button>
+            <span id="tipResult" class="text-xs font-bold text-[#c87d2e] tabular-nums pb-1.5 ml-auto"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick-Tap Presets -->
+      <div class="card p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-bold text-[#0f4c5c]">Quick-Tap Koh Lanta &amp; 7-Eleven Presets</h2>
+          <span class="text-[11px] text-gray-500">Fills form below</span>
+        </div>
+        <div id="presetButtons" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Expense Entry Form -->
+      <div class="card p-4">
+        <h2 class="text-sm font-bold text-[#0f4c5c] mb-3">Add Expense</h2>
+        <form id="expenseForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="expAmount" class="block text-xs font-semibold text-gray-700 mb-1">Amount (THB ฿)</label>
+            <input id="expAmount" type="number" min="1" step="1" required placeholder="e.g. 450" class="w-full rounded-lg border border-[#d4e3e7] px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
+            <div id="expZarPreview" class="text-[11px] text-gray-500 mt-1 tabular-nums">~R 0</div>
+          </div>
+          <div>
+            <label for="expCategory" class="block text-xs font-semibold text-gray-700 mb-1">Category</label>
+            <select id="expCategory" class="w-full rounded-lg border border-[#d4e3e7] px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]">
+              <option value="food_lanta">Food &amp; Drinks — Koh Lanta</option>
+              <option value="food_kl">Food &amp; Drinks — Khao Lak</option>
+              <option value="massages">Massages &amp; Spa</option>
+              <option value="excursions">Excursions &amp; Tours</option>
+              <option value="buffer">Pocket Money / Buffer / Tips</option>
+            </select>
+          </div>
+          <div>
+            <label for="expMethod" class="block text-xs font-semibold text-gray-700 mb-1">Payment Method</label>
+            <select id="expMethod" class="w-full rounded-lg border border-[#d4e3e7] px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]">
+              <option value="Cash">Cash (THB Pool)</option>
+              <option value="Card">Card (Tracked Separately)</option>
+            </select>
+          </div>
+          <div>
+            <label for="expWho" class="block text-xs font-semibold text-gray-700 mb-1">Paid By</label>
+            <select id="expWho" class="w-full rounded-lg border border-[#d4e3e7] px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]">
+              <option value="Shared">Shared Pool</option>
+              <option value="Nicolas">Nicolas</option>
+              <option value="Candice">Candice</option>
+            </select>
+          </div>
+          <div>
+            <label for="expDate" class="block text-xs font-semibold text-gray-700 mb-1">Date</label>
+            <input id="expDate" type="date" class="w-full rounded-lg border border-[#d4e3e7] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="expNote" class="block text-xs font-semibold text-gray-700 mb-1">Note / Venue</label>
+            <input id="expNote" type="text" placeholder="e.g. Pad Thai + Chang beer at night market" class="w-full rounded-lg border border-[#d4e3e7] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
+          </div>
+          <div class="sm:col-span-2 flex items-center justify-end gap-2 pt-1">
+            <button id="btnCancelEdit" type="button" class="hidden px-4 py-2.5 rounded-xl border border-[#d4e3e7] text-gray-700 text-sm font-semibold hover:bg-gray-50 transition">
+              Cancel Edit
+            </button>
+            <button id="btnSubmitExp" type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#0f4c5c] hover:bg-[#1a697d] text-white text-sm font-semibold transition">
+              Save Expense
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Expense History -->
+      <div class="card p-4">
+        <div class="flex flex-col gap-2 mb-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-[#0f4c5c]">Logged Expenses</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="searchExpense" type="search" placeholder="Search note, who..." class="rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-xs w-40 sm:w-44 focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
+              <select id="filterMethod" class="rounded-lg border border-[#d4e3e7] px-2 py-1.5 text-xs bg-white">
+                <option value="all">Cash &amp; Card</option>
+                <option value="Cash">Cash only</option>
+                <option value="Card">Card only</option>
+              </select>
+              <select id="filterCategory" class="rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-xs bg-white">
+                <option value="all">All Categories</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div id="expenseList" class="divide-y divide-[#e6eff1]"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MASSAGES -->
+    <section id="tab-massages" class="hidden space-y-4">
+      <!-- Free Khao Lak Massages -->
+      <div class="card p-4">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h2 class="text-sm font-bold text-[#0f4c5c]">Complimentary Khao Lak Massages (Cottara Spa)</h2>
+            <p class="text-xs text-gray-600">Two 60-minute Thai massages included in your Luxury Escapes package</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+          <label class="flex items-center gap-3 p-3 rounded-xl bg-[#f4f8f9] border border-[#d4e3e7] cursor-pointer">
+            <input id="freeMsgNic" type="checkbox" class="w-4 h-4 accent-[#0f4c5c]" />
+            <div>
+              <div class="text-sm font-semibold text-gray-900">Nicolas — 60-min Thai</div>
+              <div class="text-xs text-gray-500">Free (Khaolak Emerald)</div>
+            </div>
+          </label>
+          <label class="flex items-center gap-3 p-3 rounded-xl bg-[#f4f8f9] border border-[#d4e3e7] cursor-pointer">
+            <input id="freeMsgCan" type="checkbox" class="w-4 h-4 accent-[#0f4c5c]" />
+            <div>
+              <div class="text-sm font-semibold text-gray-900">Candice — 60-min Thai</div>
+              <div class="text-xs text-gray-500">Free (Khaolak Emerald)</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Paid Massage Pool Calculator -->
+      <div class="card p-4 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-[#0f4c5c]">Paid Massage Pool Tracker</h2>
+            <p id="msgPoolSubtitle" class="text-xs text-gray-600 tabular-nums">฿9,000 remaining of ฿9,000 budget</p>
+          </div>
+          <div class="inline-flex rounded-lg bg-[#f0f5f6] p-1 border border-[#d4e3e7]">
+            <button data-rate="400" class="rate-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0f4c5c] text-white">฿400 Local</button>
+            <button data-rate="500" class="rate-btn px-2.5 py-1 rounded-md text-xs font-semibold text-gray-700">฿500 A/C</button>
+            <button data-rate="550" class="rate-btn px-2.5 py-1 rounded-md text-xs font-semibold text-gray-700">฿550 Oil</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="p-3 rounded-xl bg-[#f4f8f9] border border-[#d4e3e7]">
+            <div class="text-[11px] text-gray-500">Hours Remaining</div>
+            <div id="msgHoursLeft" class="text-xl font-extrabold text-[#0f4c5c] tabular-nums">22.5</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[#f4f8f9] border border-[#d4e3e7]">
+            <div class="text-[11px] text-gray-500">If 2 Adults</div>
+            <div id="msgPerAdult" class="text-xl font-extrabold text-[#c87d2e] tabular-nums">11.3 ea</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[#f4f8f9] border border-[#d4e3e7]">
+            <div class="text-[11px] text-gray-500">If All 3</div>
+            <div id="msgPerThree" class="text-xl font-extrabold text-gray-900 tabular-nums">7.5 ea</div>
+          </div>
+        </div>
+
+        <div class="pt-1 flex flex-wrap gap-2">
+          <button type="button" data-quick-msg="400" data-label="Local Thai Massage" class="quick-msg-btn px-3 py-2 rounded-lg border border-[#d4e3e7] hover:bg-[#f4f8f9] text-xs font-semibold text-[#0f4c5c]">+ Log ฿400 Thai</button>
+          <button type="button" data-quick-msg="500" data-label="A/C Room Massage" class="quick-msg-btn px-3 py-2 rounded-lg border border-[#d4e3e7] hover:bg-[#f4f8f9] text-xs font-semibold text-[#0f4c5c]">+ Log ฿500 A/C</button>
+          <button type="button" data-quick-msg="550" data-label="Aromatic Oil Massage" class="quick-msg-btn px-3 py-2 rounded-lg border border-[#d4e3e7] hover:bg-[#f4f8f9] text-xs font-semibold text-[#0f4c5c]">+ Log ฿550 Oil</button>
+        </div>
+      </div>
+
+      <!-- Massage Split Reference Table -->
+      <div class="card p-4 overflow-x-auto">
+        <h2 class="text-sm font-bold text-[#0f4c5c] mb-2">Suggested Split per Hotel (Total Trip)</h2>
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="border-b border-[#d4e3e7] text-gray-500">
+              <th class="py-2 pr-2 font-semibold">Rate &amp; Split</th>
+              <th class="py-2 px-2 font-semibold text-right">Khao Lak (7n)</th>
+              <th class="py-2 px-2 font-semibold text-right">Koh Lanta (13n)</th>
+              <th class="py-2 pl-2 font-semibold text-right">Total / Person</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#eef4f5]">
+            <tr><td class="py-2 pr-2 font-medium">฿400/hr — 2 adults</td><td class="py-2 px-2 text-right">1 free + 2–3 paid</td><td class="py-2 px-2 text-right">8–9 each</td><td class="py-2 pl-2 text-right font-bold text-[#0f4c5c]">~12 each</td></tr>
+            <tr><td class="py-2 pr-2 font-medium">฿500/hr — 2 adults</td><td class="py-2 px-2 text-right">1 free + 2 paid</td><td class="py-2 px-2 text-right">7 each</td><td class="py-2 pl-2 text-right font-bold text-[#0f4c5c]">10 each</td></tr>
+            <tr><td class="py-2 pr-2 font-medium">฿400/hr — all 3</td><td class="py-2 px-2 text-right">~2 ea (+1 free/adult)</td><td class="py-2 px-2 text-right">~5 each</td><td class="py-2 pl-2 text-right font-bold text-[#0f4c5c]">7.5 paid ea</td></tr>
+            <tr><td class="py-2 pr-2 font-medium">฿500/hr — all 3</td><td class="py-2 px-2 text-right">~2 ea (+1 free/adult)</td><td class="py-2 px-2 text-right">~4 each</td><td class="py-2 pl-2 text-right font-bold text-[#0f4c5c]">6 paid ea</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: CASH & FX -->
+    <section id="tab-cash" class="hidden space-y-4">
+      <!-- Editable Exchange Settings -->
+      <div class="card p-4 space-y-3">
+        <h2 class="text-sm font-bold text-[#0f4c5c]">Cash Pool &amp; Exchange Rates</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label for="cfgThbHand" class="block text-[11px] font-semibold text-gray-600 mb-1">THB in Hand</label>
+            <input id="cfgThbHand" type="number" step="50" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-sm tabular-nums" />
+          </div>
+          <div>
+            <label for="cfgAirportUsd" class="block text-[11px] font-semibold text-gray-600 mb-1">Airport USD</label>
+            <input id="cfgAirportUsd" type="number" step="10" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-sm tabular-nums" />
+          </div>
+          <div>
+            <label for="cfgAirportRate" class="block text-[11px] font-semibold text-gray-600 mb-1">Airport Rate</label>
+            <input id="cfgAirportRate" type="number" step="0.1" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-sm tabular-nums" />
+          </div>
+          <div>
+            <label for="cfgTownUsd" class="block text-[11px] font-semibold text-gray-600 mb-1">Town USD</label>
+            <input id="cfgTownUsd" type="number" step="50" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-sm tabular-nums" />
+          </div>
+          <div>
+            <label for="cfgTownRate" class="block text-[11px] font-semibold text-gray-600 mb-1">Town Rate</label>
+            <input id="cfgTownRate" type="number" step="0.1" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-sm tabular-nums" />
+          </div>
+          <div>
+            <label for="cfgZarRate" class="block text-[11px] font-semibold text-gray-600 mb-1">ZAR per ฿1</label>
+            <input id="cfgZarRate" type="number" step="0.001" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-sm tabular-nums" />
+          </div>
+          <div class="col-span-2 flex items-end">
+            <div class="w-full p-2 rounded-lg bg-[#fef6eb] border border-[#f2d4ab] text-xs">
+              <span class="font-semibold text-[#7c420c]">Total Gross Cash:</span>
+              <span id="cfgTotalGross" class="font-bold text-[#7c420c] tabular-nums ml-1">฿61,700 (~R 31,949)</span>
+            </div>
+          </div>
+        </div>
+        <p class="text-[11px] text-gray-500">Swap a smaller note for $50 at HKT airport; save crisp, unmarked $100 bills for town booths (Khao Lak / Saladan).</p>
+      </div>
+
+      <!-- Split-Wallet Cash Tracker -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-[#0f4c5c]">Split-Wallet Cash Tracker</h2>
+          <span id="walletTotalLabel" class="text-xs font-bold text-[#0f4c5c] tabular-nums">Tracked: ฿0</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="walNic" class="block text-[11px] font-semibold text-gray-600 mb-1">Nicolas Wallet (THB)</label>
+            <input id="walNic" type="number" min="0" step="50" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-sm tabular-nums" />
+          </div>
+          <div>
+            <label for="walCan" class="block text-[11px] font-semibold text-gray-600 mb-1">Candice Wallet (THB)</label>
+            <input id="walCan" type="number" min="0" step="50" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-sm tabular-nums" />
+          </div>
+          <div>
+            <label for="walUsd" class="block text-[11px] font-semibold text-gray-600 mb-1">Unexchanged USD ($)</label>
+            <input id="walUsd" type="number" min="0" step="50" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-sm tabular-nums" />
+          </div>
+        </div>
+        <div id="reconcileBox" class="p-3 rounded-xl border border-[#d4e3e7] bg-[#f4f8f9] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div class="space-y-0.5">
+            <div class="font-bold text-[#0f4c5c]">Count Cash vs. App Check</div>
+            <div id="reconcileText" class="text-gray-700 tabular-nums">Physical THB: ฿1,300 · App expected: ฿61,700</div>
+          </div>
+          <button id="btnSquareUp" type="button" class="hidden px-3 py-1.5 rounded-lg bg-[#c87d2e] hover:bg-[#b06d25] text-white text-xs font-semibold whitespace-nowrap transition">Square Up Difference</button>
+        </div>
+      </div>
+
+      <!-- Actual Currency Exchange Log & ATM Fee Tracker -->
+      <div class="card p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-[#0f4c5c]">Actual Currency Exchange Log</h2>
+            <p id="exchangeSummary" class="text-[11px] text-gray-500 tabular-nums">Log real booth swaps to replace estimated rates</p>
+          </div>
+          <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0f4c5c] cursor-pointer">
+            <input id="chkUseActualFx" type="checkbox" class="w-4 h-4 accent-[#0f4c5c]" />
+            Use logged swaps for pool
+          </label>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <input id="fxDate" type="date" class="rounded-lg border border-[#d4e3e7] px-2 py-1.5 text-xs" />
+          <input id="fxUsd" type="number" min="1" step="10" placeholder="USD ($)" class="rounded-lg border border-[#d4e3e7] px-2 py-1.5 text-xs tabular-nums" />
+          <input id="fxRate" type="number" min="1" step="0.05" placeholder="Rate (e.g. 33.8)" class="rounded-lg border border-[#d4e3e7] px-2 py-1.5 text-xs tabular-nums" />
+          <input id="fxBooth" type="text" placeholder="Booth / note" class="rounded-lg border border-[#d4e3e7] px-2 py-1.5 text-xs" />
+          <button id="btnAddFx" type="button" class="px-3 py-1.5 rounded-lg bg-[#0f4c5c] hover:bg-[#1a697d] text-white text-xs font-semibold transition">Add Swap</button>
+        </div>
+        <div id="exchangeList" class="space-y-1.5"></div>
+
+        <div class="pt-2 border-t border-[#e6eff1] space-y-2">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <h3 id="atmCardHeading" class="text-xs font-bold text-[#0f4c5c]">ATM Withdrawal &amp; Foreign-Card Fee</h3>
+            <span id="atmTotalLabel" class="text-[11px] text-gray-500 tabular-nums">No ATM withdrawals logged</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="atmDate" type="date" class="rounded-lg border border-[#d4e3e7] px-2 py-1.5 text-xs" />
+            <input id="atmThb" type="number" min="100" step="100" placeholder="THB pulled" class="w-28 rounded-lg border border-[#d4e3e7] px-2 py-1.5 text-xs tabular-nums" />
+            <label class="inline-flex items-center gap-1.5 text-xs text-gray-700 cursor-pointer">
+              <input id="atmFeeChk" type="checkbox" checked class="accent-[#0f4c5c]" />
+              <span id="atmFeeLabel">Include ATM fee (฿220)</span>
+            </label>
+            <button id="btnAddAtm" type="button" class="px-3 py-1.5 rounded-lg bg-[#c87d2e] hover:bg-[#b06d25] text-white text-xs font-semibold transition">Log ATM</button>
+          </div>
+          <div id="atmList" class="space-y-1"></div>
+        </div>
+      </div>
+
+      <!-- Fixed Transfers Checklist -->
+      <div class="card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-[#0f4c5c]">Fixed Ground Transfers (฿8,435 Reserve)</h2>
+          <span id="transfersPaidLabel" class="text-xs font-semibold text-gray-500 tabular-nums">0 of 3 paid</span>
+        </div>
+        <div id="transferList" class="space-y-2"></div>
+      </div>
+
+      <!-- Google Sheets Live Sync -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-[#0f4c5c]">Sync with Google Sheet (Apps Script)</h2>
+          <span id="sheetSyncStatus" class="text-[11px] text-gray-500">Not connected</span>
+        </div>
+        <p class="text-xs text-gray-600">
+          Direct Drive sign-in is unavailable in this standalone preview. Paste a deployed Google Apps Script Web App URL attached to your Sheet to push and pull expenses between phones.
+        </p>
+        <input id="cfgSheetUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-lg border border-[#d4e3e7] px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#0f4c5c]" />
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btnSheetPush" class="px-3.5 py-2 rounded-lg bg-[#0f4c5c] text-white text-xs font-semibold hover:bg-[#1a697d] transition">Push to Sheet</button>
+          <button type="button" id="btnSheetPull" class="px-3.5 py-2 rounded-lg border border-[#d4e3e7] text-[#0f4c5c] text-xs font-semibold hover:bg-[#f4f8f9] transition">Pull from Sheet</button>
+          <button type="button" id="btnCopyScript" class="px-3.5 py-2 rounded-lg border border-[#c87d2e] text-[#7c420c] bg-[#fef6eb] text-xs font-semibold hover:bg-[#fcebd2] transition">Copy Apps Script Code</button>
+        </div>
+      </div>
+
+      <!-- Sync / Backup -->
+      <div class="card p-4 space-y-3">
+        <h2 class="text-sm font-bold text-[#0f4c5c]">Share Between Phones &amp; Backup</h2>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btnExportJson" class="px-3.5 py-2 rounded-lg bg-[#0f4c5c] text-white text-xs font-semibold hover:bg-[#1a697d] transition">Export JSON Backup</button>
+          <label class="px-3.5 py-2 rounded-lg border border-[#d4e3e7] text-[#0f4c5c] text-xs font-semibold hover:bg-[#f4f8f9] cursor-pointer transition">
+            Import JSON
+            <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button type="button" id="btnExportCsv" class="px-3.5 py-2 rounded-lg border border-[#d4e3e7] text-[#0f4c5c] text-xs font-semibold hover:bg-[#f4f8f9] transition">Export CSV</button>
+          <button type="button" id="btnLogoutMobile" class="sm:hidden px-3.5 py-2 rounded-lg border border-gray-300 text-gray-700 text-xs font-semibold hover:bg-gray-50 transition">Sign Out</button>
+          <button type="button" id="btnResetAll" class="px-3.5 py-2 rounded-lg border border-red-200 text-red-700 text-xs font-semibold hover:bg-red-50 transition ml-auto">Reset App</button>
+        </div>
+      </div>
+    </section>
+    <!-- TAB 5: MASTER (Categories & Presets Editor) -->
+    <section id="tab-master" class="hidden space-y-4">
+      <!-- My Holidays & Trip Setup -->
+      <div class="card p-4 space-y-3 border-l-4 border-l-[#0f4c5c]">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-[#0f4c5c]">My Holidays &amp; Trip Setup</h2>
+            <p class="text-xs text-gray-500">Reuse this app for future trips with custom currencies, dates, travelers &amp; stays</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button id="btnOpenNewTrip" type="button" class="px-2.5 py-1.5 rounded-lg bg-[#0f4c5c] text-white text-xs font-semibold hover:bg-[#1a697d]">+ New Holiday</button>
+            <button id="btnDuplicateTrip" type="button" class="px-2.5 py-1.5 rounded-lg border border-[#d4e3e7] bg-white text-xs font-semibold text-gray-700 hover:bg-[#f4f8f9]">Duplicate</button>
+            <button id="btnExportTrip" type="button" class="px-2.5 py-1.5 rounded-lg border border-[#d4e3e7] bg-white text-xs font-semibold text-gray-700 hover:bg-[#f4f8f9]">Export JSON</button>
+            <label class="px-2.5 py-1.5 rounded-lg border border-[#d4e3e7] bg-white text-xs font-semibold text-gray-700 hover:bg-[#f4f8f9] cursor-pointer">
+              Import
+              <input id="importTripFile" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div id="tripListContainer" class="flex flex-wrap gap-2"></div>
+
+        <form id="tripMetaForm" class="pt-3 border-t border-[#e6eff1] space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="tmName" class="block text-[11px] font-semibold text-gray-600 mb-1">Trip Name</label>
+              <input id="tmName" type="text" required class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label for="tmDest" class="block text-[11px] font-semibold text-gray-600 mb-1">Destination(s)</label>
+              <input id="tmDest" type="text" placeholder="e.g. Mauritius, West Coast" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-xs" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label for="tmStart" class="block text-[11px] font-semibold text-gray-600 mb-1">Start Date</label>
+              <input id="tmStart" type="date" class="w-full rounded-lg border border-[#d4e3e7] px-2 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label for="tmEnd" class="block text-[11px] font-semibold text-gray-600 mb-1">End Date</label>
+              <input id="tmEnd" type="date" class="w-full rounded-lg border border-[#d4e3e7] px-2 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label for="tmLocalCode" class="block text-[11px] font-semibold text-gray-600 mb-1">Trip Currency</label>
+              <input id="tmLocalCode" type="text" maxlength="5" placeholder="THB" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-xs uppercase" />
+            </div>
+            <div>
+              <label for="tmLocalSym" class="block text-[11px] font-semibold text-gray-600 mb-1">Symbol</label>
+              <input id="tmLocalSym" type="text" maxlength="4" placeholder="฿" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-xs" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label for="tmTravelers" class="block text-[11px] font-semibold text-gray-600 mb-1">Travelers (comma-separated)</label>
+              <input id="tmTravelers" type="text" placeholder="Nicolas, Candice, Amy" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label for="tmHomeCode" class="block text-[11px] font-semibold text-gray-600 mb-1">Home Currency</label>
+              <input id="tmHomeCode" type="text" maxlength="5" placeholder="ZAR" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-xs uppercase" />
+            </div>
+            <div>
+              <label for="tmHomeSym" class="block text-[11px] font-semibold text-gray-600 mb-1">Home Symbol</label>
+              <input id="tmHomeSym" type="text" maxlength="4" placeholder="R" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-xs" />
+            </div>
+          </div>
+          <div>
+            <label for="tmStays" class="block text-[11px] font-semibold text-gray-600 mb-1">Stays / Auto-Tag Dates (one per line: <span class="font-normal text-gray-500">Name | YYYY-MM-DD | YYYY-MM-DD</span>)</label>
+            <textarea id="tmStays" rows="2" placeholder="Khao Lak | 2026-12-21 | 2026-12-27&#10;Koh Lanta | 2026-12-28 | 2027-01-10" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-xs font-mono"></textarea>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="tmNightsHint" class="text-[11px] text-gray-500">20 nights · 3 travelers</span>
+            <div class="flex items-center gap-2">
+              <button id="btnDeleteTrip" type="button" class="hidden px-3 py-1.5 rounded-lg border border-red-200 text-red-700 text-xs font-semibold hover:bg-red-50">Delete Trip</button>
+              <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#0f4c5c] text-white text-xs font-semibold hover:bg-[#1a697d]">Save Trip Settings</button>
+            </div>
+          </div>
+        </form>
+      </div>
+      <!-- Manage Categories -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-[#0f4c5c]">Master Categories &amp; Budget Pools</h2>
+            <p class="text-xs text-gray-500">Add, edit pools, or remove spending categories (updates Overview &amp; dropdowns live)</p>
+          </div>
+        </div>
+        <div id="masterCatList" class="space-y-2"></div>
+        <form id="addCatForm" class="pt-2 border-t border-[#e6eff1] grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
+          <div class="col-span-2">
+            <label for="newCatLabel" class="block text-[11px] font-semibold text-gray-600 mb-1">Category Name</label>
+            <input id="newCatLabel" type="text" required placeholder="e.g. Souvenirs &amp; Gifts" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-xs" />
+          </div>
+          <div>
+            <label for="newCatPool" class="block text-[11px] font-semibold text-gray-600 mb-1">Pool (THB)</label>
+            <input id="newCatPool" type="number" min="0" step="100" required placeholder="2000" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-xs tabular-nums" />
+          </div>
+          <div>
+            <label for="newCatColor" class="block text-[11px] font-semibold text-gray-600 mb-1">Color</label>
+            <input id="newCatColor" type="color" value="#0f766e" class="w-full h-8 rounded-lg border border-[#d4e3e7] cursor-pointer" />
+          </div>
+          <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#0f4c5c] text-white text-xs font-semibold hover:bg-[#1a697d] h-8">+ Add</button>
+        </form>
+      </div>
+
+      <!-- Manage Presets -->
+      <div class="card p-4 space-y-3">
+        <div>
+          <h2 class="text-sm font-bold text-[#0f4c5c]">Master Quick-Tap Presets</h2>
+          <p class="text-xs text-gray-500">Customize one-tap prices for 7-Eleven, markets, drinks, and massages</p>
+        </div>
+        <div id="masterPresetList" class="space-y-2"></div>
+        <form id="addPresetForm" class="pt-2 border-t border-[#e6eff1] grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
+          <div class="col-span-2 sm:col-span-2">
+            <label for="newPresetLabel" class="block text-[11px] font-semibold text-gray-600 mb-1">Preset Label</label>
+            <input id="newPresetLabel" type="text" required placeholder="e.g. Fresh Coconut" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-xs" />
+          </div>
+          <div>
+            <label for="newPresetAmt" class="block text-[11px] font-semibold text-gray-600 mb-1">THB</label>
+            <input id="newPresetAmt" type="number" min="1" step="5" required placeholder="40" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-xs tabular-nums" />
+          </div>
+          <div>
+            <label for="newPresetCat" class="block text-[11px] font-semibold text-gray-600 mb-1">Category</label>
+            <select id="newPresetCat" class="w-full rounded-lg border border-[#d4e3e7] px-2 py-1.5 text-xs bg-white h-8"></select>
+          </div>
+          <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#c87d2e] text-white text-xs font-semibold hover:bg-[#b06d25] h-8">+ Add</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 6: TRIP GUIDE (Addresses, Emergency, Phrases & Price Benchmarks) -->
+    <section id="tab-guide" class="hidden space-y-4">
+      <!-- KBV Transfer Reminder -->
+      <div class="card p-4 bg-[#fef6eb] border-[#f2d4ab] flex items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wide text-[#c87d2e]">Action Reminder</div>
+          <div class="text-sm font-bold text-[#7c420c]">Confirm 10 Jan 2027 Transfer: Southern Lanta → Krabi Airport (KBV)</div>
+          <div class="text-xs text-[#7c420c]/80">Estimated ฿2,200 reserved in your fixed transfers list.</div>
+        </div>
+        <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7c420c] shrink-0 cursor-pointer">
+          <input id="kbvConfirmChk" type="checkbox" class="w-4 h-4 accent-[#c87d2e]" />
+          Booked
+        </label>
+      </div>
+
+      <!-- Taxi-Ready Resort Addresses -->
+      <div class="card p-4 space-y-3">
+        <h2 class="text-sm font-bold text-[#0f4c5c]">Taxi-Ready Resort Addresses (Show Driver)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl bg-[#f4f8f9] border border-[#d4e3e7] space-y-1.5">
+            <div class="text-xs font-bold text-[#0f4c5c]">21–28 Dec · Khao Lak (7 nights)</div>
+            <div class="text-sm font-semibold text-gray-900">Khaolak Emerald Beach Resort &amp; Spa</div>
+            <div class="text-sm text-gray-800 font-medium">เขาหลัก เอเมอรัลด์ บีช รีสอร์ท แอนด์ สปา</div>
+            <div class="text-[11px] text-gray-600">7/17 Moo 2, Lam Kaen, Thai Mueang, Phang Nga 82210</div>
+            <button type="button" data-copy="เขาหลัก เอเมอรัลด์ บีช รีสอร์ท แอนด์ สปา (Khaolak Emerald Beach Resort & Spa, Phang Nga)" class="copy-btn px-2.5 py-1 rounded-lg bg-white border border-[#d4e3e7] text-[11px] font-semibold text-[#0f4c5c] hover:bg-[#eaf2f4]">Copy Thai Address</button>
+          </div>
+          <div class="p-3 rounded-xl bg-[#f4f8f9] border border-[#d4e3e7] space-y-1.5">
+            <div class="text-xs font-bold text-[#0f4c5c]">28 Dec–10 Jan · Koh Lanta (13 nights)</div>
+            <div class="text-sm font-semibold text-gray-900">Southern Lanta Resort</div>
+            <div class="text-sm text-gray-800 font-medium">เซาท์เทิร์น ลันตา รีสอร์ท (หาดคลองดาว)</div>
+            <div class="text-[11px] text-gray-600">128 Moo 3, Klong Dao Beach, Sala Dan, Ko Lanta, Krabi 81150</div>
+            <button type="button" data-copy="เซาท์เทิร์น ลันตา รีสอร์ท หาดคลองดาว (Southern Lanta Resort, Klong Dao Beach, Koh Lanta)" class="copy-btn px-2.5 py-1 rounded-lg bg-white border border-[#d4e3e7] text-[11px] font-semibold text-[#0f4c5c] hover:bg-[#eaf2f4]">Copy Thai Address</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Emergency Numbers -->
+      <div class="card p-4 space-y-2.5">
+        <h2 class="text-sm font-bold text-[#0f4c5c]">Thailand Emergency Numbers</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+          <div class="p-2.5 rounded-xl bg-red-50 border border-red-200">
+            <div class="text-lg font-extrabold text-red-700 tabular-nums">1155</div>
+            <div class="text-[11px] font-semibold text-red-800">Tourist Police (EN)</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-[#f4f8f9] border border-[#d4e3e7]">
+            <div class="text-lg font-extrabold text-[#0f4c5c] tabular-nums">1669</div>
+            <div class="text-[11px] font-semibold text-gray-700">Ambulance / Medical</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-[#f4f8f9] border border-[#d4e3e7]">
+            <div class="text-lg font-extrabold text-[#0f4c5c] tabular-nums">191</div>
+            <div class="text-[11px] font-semibold text-gray-700">General Police</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-[#f4f8f9] border border-[#d4e3e7]">
+            <div class="text-lg font-extrabold text-[#0f4c5c] tabular-nums">199</div>
+            <div class="text-[11px] font-semibold text-gray-700">Fire</div>
+          </div>
+        </div>
+        <p class="text-[11px] text-gray-500">Keep a printed copy of passports and travel insurance in your day bag. Confirm taxi fare before departing.</p>
+      </div>
+
+      <!-- Pocket Thai Phrases -->
+      <div class="card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-[#0f4c5c]">Pocket Thai Phrases</h2>
+          <span class="text-[11px] text-gray-500">Tap phrase to copy</span>
+        </div>
+        <div id="phraseGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+
+      <!-- Fair Price Benchmarks -->
+      <div class="card p-4 space-y-2.5">
+        <h2 class="text-sm font-bold text-[#0f4c5c]">Koh Lanta &amp; 7-Eleven Fair Price Guide</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs">
+            <thead>
+              <tr class="border-b border-[#d4e3e7] text-left text-gray-500">
+                <th class="py-1.5 pr-2">Item</th>
+                <th class="py-1.5 pr-2">Where</th>
+                <th class="py-1.5 text-right">Target Price</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#eef4f6] tabular-nums">
+              <tr><td class="py-1.5 pr-2 font-medium">1.5L water</td><td class="py-1.5 pr-2 text-gray-600">7-Eleven</td><td class="py-1.5 text-right font-semibold">฿16–฿20</td></tr>
+              <tr><td class="py-1.5 pr-2 font-medium">Beer (can / bottle)</td><td class="py-1.5 pr-2 text-gray-600">7-Eleven</td><td class="py-1.5 text-right font-semibold">฿50–฿80</td></tr>
+              <tr><td class="py-1.5 pr-2 font-medium">Sodas / iced drinks</td><td class="py-1.5 pr-2 text-gray-600">7-Eleven</td><td class="py-1.5 text-right font-semibold">฿20–฿40</td></tr>
+              <tr><td class="py-1.5 pr-2 font-medium">Pad Thai / fried rice</td><td class="py-1.5 pr-2 text-gray-600">Night market</td><td class="py-1.5 text-right font-semibold">฿50–฿70</td></tr>
+              <tr><td class="py-1.5 pr-2 font-medium">Skewers / mango sticky rice</td><td class="py-1.5 pr-2 text-gray-600">Night market</td><td class="py-1.5 text-right font-semibold">฿15–฿70</td></tr>
+              <tr><td class="py-1.5 pr-2 font-medium">Thai mains / seafood</td><td class="py-1.5 pr-2 text-gray-600">Beach restaurant</td><td class="py-1.5 text-right font-semibold">฿100–฿400</td></tr>
+              <tr><td class="py-1.5 pr-2 font-medium">Beer / cocktail</td><td class="py-1.5 pr-2 text-gray-600">Beach restaurant</td><td class="py-1.5 text-right font-semibold">฿85–฿250</td></tr>
+              <tr><td class="py-1.5 pr-2 font-medium">1-hr Thai massage</td><td class="py-1.5 pr-2 text-gray-600">Local / A/C shop</td><td class="py-1.5 text-right font-semibold">฿300–฿550</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+  </div><!-- /#appShell -->
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-[#0f4c5c] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+
+  <!-- Trip Switcher & New Holiday Modal -->
+  <div id="tripModal" class="hidden fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-base font-bold text-[#0f4c5c]">Switch or Create a Holiday</h3>
+        <button id="tripModalClose" type="button" class="px-2 py-1 rounded-lg text-xs font-semibold text-gray-500 hover:bg-gray-100">✕</button>
+      </div>
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wide text-gray-500 mb-2">Your Saved Trips</div>
+        <div id="tripModalList" class="space-y-2"></div>
+      </div>
+      <form id="newTripForm" class="pt-3 border-t border-[#e6eff1] space-y-3">
+        <div class="text-xs font-bold text-[#0f4c5c]">+ Start a New Holiday</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="ntName" class="block text-[11px] font-semibold text-gray-600 mb-1">Trip Name</label>
+            <input id="ntName" type="text" required placeholder="e.g. Mauritius 2027" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-xs" />
+          </div>
+          <div>
+            <label for="ntTemplate" class="block text-[11px] font-semibold text-gray-600 mb-1">Starter Template</label>
+            <select id="ntTemplate" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-xs bg-white">
+              <option value="resort">Beach / Resort Holiday</option>
+              <option value="city">City / Europe Break</option>
+              <option value="roadtrip">Road Trip / Local SA (ZAR)</option>
+              <option value="blank">Blank / Custom</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div>
+            <label for="ntStart" class="block text-[11px] font-semibold text-gray-600 mb-1">Start Date</label>
+            <input id="ntStart" type="date" class="w-full rounded-lg border border-[#d4e3e7] px-2 py-1.5 text-xs" />
+          </div>
+          <div>
+            <label for="ntEnd" class="block text-[11px] font-semibold text-gray-600 mb-1">End Date</label>
+            <input id="ntEnd" type="date" class="w-full rounded-lg border border-[#d4e3e7] px-2 py-1.5 text-xs" />
+          </div>
+          <div>
+            <label for="ntLocalCode" class="block text-[11px] font-semibold text-gray-600 mb-1">Currency</label>
+            <input id="ntLocalCode" type="text" maxlength="5" value="EUR" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-xs uppercase" />
+          </div>
+          <div>
+            <label for="ntLocalSym" class="block text-[11px] font-semibold text-gray-600 mb-1">Symbol</label>
+            <input id="ntLocalSym" type="text" maxlength="4" value="€" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-xs" />
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-cur-pick="THB|฿|0.5178" class="cur-pick px-2 py-1 rounded-md border border-[#d4e3e7] text-[11px] font-semibold text-gray-700 hover:bg-[#f4f8f9]">THB ฿</button>
+          <button type="button" data-cur-pick="EUR|€|19.8" class="cur-pick px-2 py-1 rounded-md border border-[#d4e3e7] text-[11px] font-semibold text-gray-700 hover:bg-[#f4f8f9]">EUR €</button>
+          <button type="button" data-cur-pick="USD|$|18.2" class="cur-pick px-2 py-1 rounded-md border border-[#d4e3e7] text-[11px] font-semibold text-gray-700 hover:bg-[#f4f8f9]">USD $</button>
+          <button type="button" data-cur-pick="GBP|£|23.1" class="cur-pick px-2 py-1 rounded-md border border-[#d4e3e7] text-[11px] font-semibold text-gray-700 hover:bg-[#f4f8f9]">GBP £</button>
+          <button type="button" data-cur-pick="MUR|Rs|0.39" class="cur-pick px-2 py-1 rounded-md border border-[#d4e3e7] text-[11px] font-semibold text-gray-700 hover:bg-[#f4f8f9]">MUR Rs</button>
+          <button type="button" data-cur-pick="ZAR|R|1" class="cur-pick px-2 py-1 rounded-md border border-[#d4e3e7] text-[11px] font-semibold text-gray-700 hover:bg-[#f4f8f9]">ZAR R</button>
+          <button type="button" data-cur-pick="NAD|N$|1" class="cur-pick px-2 py-1 rounded-md border border-[#d4e3e7] text-[11px] font-semibold text-gray-700 hover:bg-[#f4f8f9]">NAD N$</button>
+          <button type="button" data-cur-pick="AUD|A$|11.8" class="cur-pick px-2 py-1 rounded-md border border-[#d4e3e7] text-[11px] font-semibold text-gray-700 hover:bg-[#f4f8f9]">AUD A$</button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div>
+            <label for="ntBudget" class="block text-[11px] font-semibold text-gray-600 mb-1">Starting Budget (Local)</label>
+            <input id="ntBudget" type="number" min="0" step="50" value="2000" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-xs tabular-nums" />
+          </div>
+          <div>
+            <label for="ntFxRate" class="block text-[11px] font-semibold text-gray-600 mb-1">Rate to Home (ZAR)</label>
+            <input id="ntFxRate" type="number" min="0.001" step="0.001" value="19.8" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-xs tabular-nums" />
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label for="ntTravelers" class="block text-[11px] font-semibold text-gray-600 mb-1">Travelers</label>
+            <input id="ntTravelers" type="text" value="Nicolas, Candice, Amy" class="w-full rounded-lg border border-[#d4e3e7] px-2.5 py-1.5 text-xs" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="ntCancel" class="px-3.5 py-1.5 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg bg-[#0f4c5c] text-white text-xs font-semibold hover:bg-[#1a697d]">Create &amp; Open Trip</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <h3 id="modalTitle" class="text-base font-bold text-[#0f4c5c]">Confirm Action</h3>
+      <p id="modalBody" class="text-sm text-gray-600">Are you sure?</p>
+      <div class="flex justify-end gap-2">
+        <button id="modalCancel" type="button" class="px-4 py-2 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
+        <button id="modalConfirm" type="button" class="px-4 py-2 rounded-lg bg-red-600 text-xs font-semibold text-white hover:bg-red-700">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'thailand_budget_app_v1';
+
+      const DEFAULT_CATEGORIES = [
+        { id: 'food_kl', label: 'Food & Drinks — Khao Lak', short: 'Food (KL)', pool: 4812, color: '#0f4c5c', days: 7 },
+        { id: 'food_lanta', label: 'Food & Drinks — Koh Lanta', short: 'Food (Lanta)', pool: 17188, color: '#2b8a9e', days: 13 },
+        { id: 'massages', label: 'Massages & Spa', short: 'Massages', pool: 9000, color: '#c87d2e', days: 20 },
+        { id: 'excursions', label: 'Excursions & Tours', short: 'Excursions', pool: 17000, color: '#3b82f6', days: 20 },
+        { id: 'buffer', label: 'Pocket Money / Buffer', short: 'Buffer', pool: 5265, color: '#64748b', days: 20 }
+      ];
+
+      const DEFAULT_PRESETS = [
+        { id: 'p1', label: '7-Eleven Water', amount: 20, cat: 'food_lanta', note: '7-Eleven 1.5L water' },
+        { id: 'p2', label: '7-Eleven Beer', amount: 65, cat: 'food_lanta', note: '7-Eleven local beer' },
+        { id: 'p3', label: 'Market Lunch', amount: 100, cat: 'food_lanta', note: 'Night market / local stall' },
+        { id: 'p4', label: 'Beach Dinner', amount: 200, cat: 'food_lanta', note: 'Local Thai beach restaurant' },
+        { id: 'p5', label: 'Meal Beer', amount: 100, cat: 'food_lanta', note: 'Local beer with meal' },
+        { id: 'p6', label: 'Cocktail', amount: 200, cat: 'food_lanta', note: 'Cocktail with main meal' },
+        { id: 'p7', label: 'Thai Massage', amount: 400, cat: 'massages', note: '60-min local Thai massage' },
+        { id: 'p8', label: 'A/C Massage', amount: 500, cat: 'massages', note: '60-min A/C room massage' },
+        { id: 'p9', label: 'Oil Massage', amount: 550, cat: 'massages', note: '60-min aromatic oil massage' }
+      ];
+
+      const DEFAULT_EXCURSIONS = [
+        { id: 'ex1', name: '4 Islands Longtail Tour (3 pax)', cost: 3000, done: false },
+        { id: 'ex2', name: 'National Park Entry & Tuk-Tuks', cost: 1200, done: false }
+      ];
+
+      const DEFAULT_TRIP_META = {
+        id: 'thailand-2026',
+        name: 'Thailand Family Budget',
+        destination: 'Khao Lak & Koh Lanta',
+        startDate: '2026-12-21',
+        endDate: '2027-01-10',
+        travelers: ['Nicolas', 'Candice', 'Amy'],
+        localCode: 'THB',
+        localSymbol: '฿',
+        homeCode: 'ZAR',
+        homeSymbol: 'R',
+        stays: [
+          { id: 'kl', label: 'Khao Lak', start: '2026-12-21', end: '2026-12-27' },
+          { id: 'lanta', label: 'Koh Lanta', start: '2026-12-28', end: '2027-01-10' }
+        ]
+      };
+
+      const TRIPS_STORE_KEY = 'holiday_budget_trips_v1';
+
+      const DEFAULT_STATE = {
+        tripMeta: structuredClone(DEFAULT_TRIP_META),
+        activeHotel: 'lanta',
+        tripDay: 1,
+        massageRate: 400,
+        categories: DEFAULT_CATEGORIES,
+        presets: DEFAULT_PRESETS,
+        excursions: DEFAULT_EXCURSIONS,
+        wallets: { nicThb: 1300, canThb: 0, usdNotes: 1800 },
+        freeMsgNic: false,
+        freeMsgCan: false,
+        config: {
+          thbHand: 1300,
+          airportUsd: 50,
+          airportRate: 32.0,
+          townUsd: 1750,
+          townRate: 33.6,
+          zarRate: 0.5178,
+          atmFee: 220
+        },
+        transfers: [
+          { id: 't1', date: '21 Dec', route: 'HKT Airport → Khaolak Emerald (TRN260726-1355)', amount: 1500, paid: false },
+          { id: 't2', date: '28 Dec', route: 'Khao Lak → Southern Lanta (TRN260726-1359, 5 pax)', amount: 4735, paid: false },
+          { id: 't3', date: '10 Jan', route: 'Southern Lanta → Krabi Airport KBV (Est., confirm)', amount: 2200, paid: false }
+        ],
+        useActualExchanges: false,
+        exchanges: [],
+        atmLogs: [],
+        amyAllowance: 1500,
+        amySpends: [],
+        kbvConfirmed: false,
+        sheetUrl: '',
+        lastSync: '',
+        expenses: []
+      };
+      const AUTH_USERS_KEY = 'thailand_budget_users_v1';
+      const AUTH_SESSION_KEY = 'thailand_budget_session_v1';
+      const APPS_SCRIPT_SNIPPET = `function getOrCreateSheet(ss, name) {
+  return ss.getSheetByName(name) || ss.insertSheet(name);
+}
+
+function detectHotel(dateStr, stays) {
+  if (!dateStr) return '';
+  if (Array.isArray(stays) && stays.length) {
+    for (let i = 0; i < stays.length; i++) {
+      const s = stays[i];
+      if (s.start && s.end && dateStr >= s.start && dateStr <= s.end) return s.label || '';
+    }
+  }
+  if (dateStr >= '2026-12-21' && dateStr <= '2026-12-27') return 'Khao Lak';
+  if (dateStr >= '2026-12-28' && dateStr <= '2027-01-10') return 'Koh Lanta';
+  return 'Other';
+}
+
+function doGet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = getOrCreateSheet(ss, 'AppSync');
+  const val = sheet.getRange('A1').getValue() || '{}';
+  return ContentService.createTextOutput(val).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const raw = e.postData.contents || '{}';
+  const data = JSON.parse(raw);
+  const meta = data.tripMeta || {};
+  const cur = meta.localCode || 'THB';
+  const stays = Array.isArray(meta.stays) ? meta.stays : [];
+  const defaultAtmFee = (data.config && data.config.atmFee != null) ? Number(data.config.atmFee) : 0;
+
+  // Full JSON backup used for Pull Sync
+  getOrCreateSheet(ss, 'AppSync').getRange('A1').setValue(raw);
+
+  // 1. Expense Log (with Trip, Stay / Hotel & Payment Method)
+  const log = getOrCreateSheet(ss, 'Expense Log');
+  log.clear();
+  log.appendRow(['Date', 'Trip', 'Stay / Hotel', 'Category', 'Method', 'Paid By', 'Amount (' + cur + ')', 'Note']);
+  (data.expenses || []).forEach(x => {
+    log.appendRow([
+      x.date || '',
+      meta.name || 'Holiday',
+      x.hotel || detectHotel(x.date, stays),
+      x.category || '',
+      x.method || 'Cash',
+      x.who || 'Shared',
+      Number(x.amount) || 0,
+      x.note || ''
+    ]);
+  });
+
+  // 2. Currency Swaps
+  const fx = getOrCreateSheet(ss, 'Exchanges');
+  fx.clear();
+  fx.appendRow(['Date', 'FX Sold', 'Rate (' + cur + '/unit)', cur + ' Received', 'Booth / Location']);
+  (data.exchanges || []).forEach(x => {
+    const usd = Number(x.usd) || 0;
+    const rate = Number(x.rate) || 0;
+    fx.appendRow([x.date || '', usd, rate, Math.round(usd * rate), x.booth || '']);
+  });
+
+  // 3. ATM Logs
+  const atm = getOrCreateSheet(ss, 'ATM Logs');
+  atm.clear();
+  atm.appendRow(['Date', cur + ' Withdrawn', 'ATM Fee (' + cur + ')', 'Total ' + cur + ' Out']);
+  (data.atmLogs || []).forEach(x => {
+    const thb = Number(x.thb) || 0;
+    const fee = x.fee ? (x.feeAmount != null ? Number(x.feeAmount) : defaultAtmFee) : 0;
+    atm.appendRow([x.date || '', thb, fee, thb + fee]);
+  });
+
+  // 4. Kids / Allowance
+  const amy = getOrCreateSheet(ss, 'Kids Allowance');
+  amy.clear();
+  amy.appendRow(['Budget (' + cur + ')', Number(data.amyAllowance) || 1500]);
+  amy.appendRow(['Item', 'Amount (' + cur + ')']);
+  (data.amySpends || []).forEach(x => {
+    amy.appendRow([x.item || '', Number(x.amount) || 0]);
+  });
+
+  // 5. Excursions / Activities
+  const exc = getOrCreateSheet(ss, 'Excursions');
+  exc.clear();
+  exc.appendRow(['Trip / Activity', 'Cost (' + cur + ')', 'Booked / Done']);
+  (data.excursions || []).forEach(x => {
+    exc.appendRow([x.name || '', Number(x.cost) || 0, x.done ? 'Yes' : 'No']);
+  });
+
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+      let tripStore = { activeId: 'thailand-2026', trips: {} };
+      let state = loadState();
+      let budgetChart = null;
+      let pendingModalAction = null;
+      let editingExpenseId = null;
+      let showAllDays = false;
+
+      const THAI_PHRASES = [
+        { en: 'Hello / Goodbye', th: 'สวัสดีครับ/ค่ะ', phon: 'Sa-wat-dee khrap (M) / kha (F)' },
+        { en: 'Thank you very much', th: 'ขอบคุณมากครับ/ค่ะ', phon: 'Khob khun mak khrap / kha' },
+        { en: 'Not spicy please', th: 'ไม่เผ็ดครับ/ค่ะ', phon: 'Mai phet khrap / kha' },
+        { en: 'A little spicy', th: 'เผ็ดนิดหน่อย', phon: 'Phet nit noi' },
+        { en: 'Check / bill please', th: 'เช็คบิลด้วยครับ/ค่ะ', phon: 'Check bin duay' },
+        { en: 'How much is this?', th: 'อันนี้เท่าไหร่', phon: 'An nee tao rai?' },
+        { en: 'Can you lower the price?', th: 'ลดได้ไหม', phon: 'Lot dai mai?' },
+        { en: 'No sugar', th: 'ไม่ใส่น้ำตาล', phon: 'Mai sai nam tan' },
+        { en: 'Where is the toilet?', th: 'ห้องน้ำอยู่ไหน', phon: 'Hong nam yoo nai?' },
+        { en: 'Delicious!', th: 'อร่อยมาก', phon: 'Aroi mak!' }
+      ];
+
+      function hotelForDate(isoDate) {
+        if (!isoDate) return { key: state.activeHotel || 'lanta', label: state.activeHotel === 'kl' ? 'KL' : 'Lanta' };
+        return isoDate < '2026-12-28' ? { key: 'kl', label: 'KL' } : { key: 'lanta', label: 'Lanta' };
+      }
+
+      function dayDateIso(dayNum) {
+        const d = new Date(Date.UTC(2026, 11, 21 + (dayNum - 1)));
+        return d.toISOString().slice(0, 10);
+      }
+
+      function dayDateShort(dayNum) {
+        const d = new Date(Date.UTC(2026, 11, 21 + (dayNum - 1)));
+        return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+      }
+
+      function copyText(text, msg) {
+        const fallback = () => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(fallback);
+        } else {
+          fallback();
+        }
+        showToast(msg || 'Copied!');
+      }
+
+      function normalizeTripState(parsed) {
+        const meta = {
+          ...structuredClone(DEFAULT_TRIP_META),
+          ...(parsed && parsed.tripMeta ? parsed.tripMeta : {})
+        };
+        if (!Array.isArray(meta.travelers) || !meta.travelers.length) meta.travelers = ['Nicolas', 'Candice', 'Amy'];
+        if (!Array.isArray(meta.stays)) meta.stays = [];
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...(parsed || {}),
+          tripMeta: meta,
+          config: { ...DEFAULT_STATE.config, ...((parsed && parsed.config) || {}) },
+          categories: parsed && Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : structuredClone(DEFAULT_CATEGORIES),
+          presets: parsed && Array.isArray(parsed.presets) ? parsed.presets : structuredClone(DEFAULT_PRESETS),
+          excursions: parsed && Array.isArray(parsed.excursions) ? parsed.excursions : structuredClone(DEFAULT_EXCURSIONS),
+          wallets: { ...DEFAULT_STATE.wallets, ...((parsed && parsed.wallets) || {}) },
+          transfers: parsed && Array.isArray(parsed.transfers) ? parsed.transfers : structuredClone(DEFAULT_STATE.transfers),
+          exchanges: parsed && Array.isArray(parsed.exchanges) ? parsed.exchanges : [],
+          atmLogs: parsed && Array.isArray(parsed.atmLogs) ? parsed.atmLogs : [],
+          amySpends: parsed && Array.isArray(parsed.amySpends) ? parsed.amySpends : [],
+          amyAllowance: parsed && typeof parsed.amyAllowance === 'number' ? parsed.amyAllowance : 1500,
+          useActualExchanges: !!(parsed && parsed.useActualExchanges),
+          kbvConfirmed: !!(parsed && parsed.kbvConfirmed),
+          expenses: parsed && Array.isArray(parsed.expenses) ? parsed.expenses : []
+        };
+      }
+
+
+      function loadTripStore() {
+        try {
+          const rawStore = localStorage.getItem(TRIPS_STORE_KEY);
+          if (rawStore) {
+            const parsed = JSON.parse(rawStore);
+            if (parsed && parsed.trips && Object.keys(parsed.trips).length) {
+              tripStore = parsed;
+              if (!tripStore.trips[tripStore.activeId]) {
+                tripStore.activeId = Object.keys(tripStore.trips)[0];
+              }
+              return;
+            }
+          }
+          const legacyRaw = localStorage.getItem(STORAGE_KEY);
+          const legacyParsed = legacyRaw ? JSON.parse(legacyRaw) : null;
+          const first = normalizeTripState(legacyParsed);
+          tripStore = {
+            activeId: first.tripMeta.id || 'thailand-2026',
+            trips: { [first.tripMeta.id || 'thailand-2026']: first }
+          };
+          localStorage.setItem(TRIPS_STORE_KEY, JSON.stringify(tripStore));
+        } catch (e) {
+          const def = normalizeTripState(null);
+          tripStore = { activeId: 'thailand-2026', trips: { 'thailand-2026': def } };
+        }
+      }
+
+      function persistTripStore() {
+        try {
+          localStorage.setItem(TRIPS_STORE_KEY, JSON.stringify(tripStore));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // ignore storage quota / sandbox restrictions
+        }
+      }
+
+      function loadState() {
+        loadTripStore();
+        return normalizeTripState(tripStore.trips[tripStore.activeId]);
+      }
+
+      function saveState() {
+        if (!state.tripMeta || !state.tripMeta.id) {
+          state.tripMeta = { ...structuredClone(DEFAULT_TRIP_META), id: tripStore.activeId || 'thailand-2026' };
+        }
+        tripStore.activeId = state.tripMeta.id;
+        tripStore.trips[state.tripMeta.id] = state;
+        persistTripStore();
+      }
+
+      function getTripMeta() {
+        return state.tripMeta || DEFAULT_TRIP_META;
+      }
+
+      function getTripNights(meta) {
+        if (meta && meta.startDate && meta.endDate) {
+          const ms = new Date(meta.endDate + 'T00:00:00') - new Date(meta.startDate + 'T00:00:00');
+          const d = Math.round(ms / 86400000);
+          if (d > 0) return d;
+        }
+        return 20;
+      }
+
+      function formatTripDateRange(meta) {
+        if (meta && meta.startDate && meta.endDate) {
+          const opts = { day: 'numeric', month: 'short', year: 'numeric' };
+          const s = new Date(meta.startDate + 'T00:00:00').toLocaleDateString('en-GB', opts);
+          const e = new Date(meta.endDate + 'T00:00:00').toLocaleDateString('en-GB', opts);
+          return s + ' – ' + e;
+        }
+        return meta && meta.destination ? meta.destination : 'Flexible Dates';
+      }
+
+      function fmtThb(n) {
+        const sym = getTripMeta().localSymbol || '฿';
+        const spacer = sym.length > 1 ? ' ' : '';
+        return sym + spacer + Math.round(Number(n) || 0).toLocaleString('en-US');
+      }
+
+      function fmtZar(amount) {
+        const sym = getTripMeta().homeSymbol || 'R';
+        return sym + ' ' + Math.round((Number(amount) || 0) * (Number(state.config.zarRate) || 1)).toLocaleString('en-US');
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.remove('opacity-0');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2200);
+      }
+
+      function openConfirm(title, body, onConfirm) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalBody').textContent = body;
+        pendingModalAction = onConfirm;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        pendingModalAction = null;
+        document.getElementById('confirmModal').classList.add('hidden');
+      }
+
+      function getTotals() {
+        const estGrossCash =
+          (Number(state.config.thbHand) || 0) +
+          (Number(state.config.airportUsd) || 0) * (Number(state.config.airportRate) || 0) +
+          (Number(state.config.townUsd) || 0) * (Number(state.config.townRate) || 0);
+
+        const swappedThb = state.exchanges.reduce((s, x) => s + (Number(x.usd) || 0) * (Number(x.rate) || 0), 0);
+        const atmThb = state.atmLogs.reduce((s, x) => s + (Number(x.thb) || 0), 0);
+        const atmFees = state.atmLogs.reduce((s, x) => s + (x.fee ? (Number(x.feeAmount != null ? x.feeAmount : (state.config.atmFee != null ? state.config.atmFee : 220)) || 0) : 0), 0);
+        const grossCash = (state.useActualExchanges && (state.exchanges.length > 0 || state.atmLogs.length > 0))
+          ? (Number(state.config.thbHand) || 0) + swappedThb + atmThb - atmFees
+          : estGrossCash + atmThb - atmFees;
+
+        const transferTotal = state.transfers.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const paidTransfersTotal = state.transfers.filter(t => t.paid).reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const netPool = Math.max(0, grossCash - transferTotal);
+
+        const spentByCat = {};
+        state.categories.forEach(c => spentByCat[c.id] = 0);
+        let totalSpent = 0;
+        let cashSpent = 0;
+        let cardSpent = 0;
+        state.expenses.forEach(e => {
+          const amt = Number(e.amount) || 0;
+          if (spentByCat[e.category] !== undefined) spentByCat[e.category] += amt;
+          totalSpent += amt;
+          if ((e.method || 'Cash') === 'Card') cardSpent += amt;
+          else cashSpent += amt;
+        });
+
+        return {
+          grossCash,
+          transferTotal,
+          netPool,
+          spentByCat,
+          totalSpent,
+          cashSpent,
+          cardSpent,
+          paidTransfersTotal,
+          expectedPhysicalCash: grossCash - paidTransfersTotal - cashSpent,
+          atmThb,
+          atmFees,
+          swappedThb,
+          remaining: netPool - cashSpent
+        };
+      }
+
+      function switchTab(tabId) {
+        document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+        document.getElementById('tab-' + tabId).classList.remove('hidden');
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.tab === tabId;
+          btn.classList.toggle('tab-active', active);
+          btn.classList.toggle('tab-inactive', !active);
+        });
+        if (tabId === 'overview') renderChart();
+      }
+
+      function renderChart() {
+        const totals = getTotals();
+        const canvas = document.getElementById('budgetChart');
+        if (!canvas || typeof Chart === 'undefined') return;
+
+        const labels = state.categories.map(c => c.short);
+        const data = state.categories.map(c => Math.max(0, c.pool - (totals.spentByCat[c.id] || 0)));
+        const colors = state.categories.map(c => c.color);
+
+        if (budgetChart) {
+          budgetChart.data.labels = labels;
+          budgetChart.data.datasets[0].data = data;
+          budgetChart.data.datasets[0].backgroundColor = colors;
+          budgetChart.update();
+          return;
+        }
+
+        budgetChart = new Chart(canvas, {
+          type: 'doughnut',
+          data: {
+            labels,
+            datasets: [{
+              data,
+              backgroundColor: colors,
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { boxWidth: 10, font: { size: 11 }, padding: 10 }
+              },
+              tooltip: {
+                callbacks: {
+                  label: ctx => ` ${ctx.label}: ${fmtThb(ctx.raw)} (${fmtZar(ctx.raw)})`
+                }
+              }
+            }
+          }
+        });
+      }
+
+      function renderAll() {
+        const totals = getTotals();
+
+        // Header (dynamic per active trip)
+        const meta = getTripMeta();
+        const nights = getTripNights(meta);
+        const hTitle = document.getElementById('headerTitle');
+        const hSub = document.getElementById('headerSubtitle');
+        if (hTitle) hTitle.textContent = meta.name || 'Holiday Budget';
+        if (hSub) hSub.textContent = formatTripDateRange(meta) + ' · ' + nights + (nights === 1 ? ' Night' : ' Nights');
+        document.title = meta.name ? meta.name + ' · TripBudget' : 'TripBudget';
+        document.getElementById('headerRemaining').textContent = fmtThb(totals.remaining);
+        const zarEl = document.getElementById('headerRemainingZar');
+        zarEl.textContent = meta.localCode === meta.homeCode ? meta.localCode + ' Trip' : '~' + fmtZar(totals.remaining);
+
+        // Sync dynamic Paid By traveler options
+        const expWhoSel = document.getElementById('expWho');
+        if (expWhoSel) {
+          const prevWho = expWhoSel.value;
+          const travelers = Array.isArray(meta.travelers) && meta.travelers.length ? meta.travelers : ['Nicolas', 'Candice'];
+          const wantedOpts = ['Shared', ...travelers];
+          const curOpts = Array.from(expWhoSel.options).map(o => o.value);
+          if (curOpts.join('|') !== wantedOpts.join('|')) {
+            expWhoSel.innerHTML = wantedOpts.map(t => `<option value="${t.replace(/"/g, '&quot;')}">${t === 'Shared' ? 'Shared Pool' : t}</option>`).join('');
+            expWhoSel.value = wantedOpts.includes(prevWho) ? prevWho : 'Shared';
+          }
+        }
+
+        // Toggle Thailand-specific UI vs. generic future holidays
+        const isThailand = (meta.id === 'thailand-2026') || (meta.name || '').toLowerCase().includes('thailand');
+        const hCard = document.getElementById('hotelSwitcherCard');
+        const navMsg = document.getElementById('navMassages');
+        const navGuide = document.getElementById('navGuide');
+        if (hCard) hCard.classList.toggle('hidden', !isThailand);
+        if (navMsg) navMsg.classList.toggle('hidden', !isThailand);
+        if (navGuide) navGuide.classList.toggle('hidden', !isThailand);
+        if (!isThailand) {
+          const msgTab = document.getElementById('tab-massages');
+          const guideTab = document.getElementById('tab-guide');
+          if ((msgTab && !msgTab.classList.contains('hidden')) || (guideTab && !guideTab.classList.contains('hidden'))) {
+            document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+            const ov = document.getElementById('tab-overview');
+            if (ov) ov.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(b => {
+              const active = b.dataset.tab === 'overview';
+              b.classList.toggle('tab-active', active);
+              b.classList.toggle('tab-inactive', !active);
+            });
+          }
+        }
+
+        // Dynamic ATM fee label
+        const atmFeeVal = state.config.atmFee != null ? Number(state.config.atmFee) : (isThailand ? 220 : 0);
+        const atmFeeLbl = document.getElementById('atmFeeLabel');
+        if (atmFeeLbl) atmFeeLbl.textContent = `Include ATM fee (${fmtThb(atmFeeVal)})`;
+
+        // Render Trip Setup & Switcher
+        renderTripManager();
+
+        // Hotel toggle
+        const isKL = state.activeHotel === 'kl';
+        document.getElementById('btnHotelKL').className = isKL
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-[#0f4c5c] text-white'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-gray-700';
+        document.getElementById('btnHotelLanta').className = !isKL
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-[#0f4c5c] text-white'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-gray-700';
+
+        document.getElementById('hotelMetaTitle').textContent = isKL
+          ? 'Khaolak Emerald Beach Resort · 7 nights'
+          : 'Southern Lanta Resort · 13 nights';
+        document.getElementById('hotelMetaSub').textContent = isKL
+          ? 'Includes buffet breakfast, 1× 3-course meal, cocktail hour & 2 free massages'
+          : 'Includes daily breakfast for 3 & 31 Dec NYE gala dinner';
+
+        const allInFamily = isKL ? 2251 : 2885;
+        const coreFamily = isKL ? 1138 : 1772;
+        document.getElementById('kpiAllInPerson').textContent = fmtThb(Math.round(allInFamily / 3));
+        document.getElementById('kpiAllInPersonSub').textContent = `~${fmtZar(allInFamily / 3)} (${fmtThb(allInFamily)} fam)`;
+        document.getElementById('kpiCorePerson').textContent = fmtThb(Math.round(coreFamily / 3));
+        document.getElementById('kpiCorePersonSub').textContent = `~${fmtZar(coreFamily / 3)} (${fmtThb(coreFamily)} fam)`;
+
+        document.getElementById('kpiSpent').textContent = fmtThb(totals.totalSpent);
+        document.getElementById('kpiSpentSub').textContent = `~${fmtZar(totals.totalSpent)} · ${state.expenses.length} logged`;
+
+        const msgLeft = Math.max(0, 9000 - (totals.spentByCat.massages || 0));
+        const hrsLow = (msgLeft / 500).toFixed(1).replace(/\.0$/, '');
+        const hrsHigh = (msgLeft / 400).toFixed(1).replace(/\.0$/, '');
+        const freeLeft = (state.freeMsgNic ? 0 : 1) + (state.freeMsgCan ? 0 : 1);
+        document.getElementById('kpiMassages').textContent = `${hrsLow}–${hrsHigh} hrs`;
+        document.getElementById('kpiMassagesSub').textContent = `+${freeLeft} free in Khao Lak`;
+
+        document.getElementById('totalPoolLabel').textContent = `${fmtThb(totals.netPool)} pool`;
+        document.getElementById('chartUsdRate').textContent = `฿${Number(state.config.townRate).toFixed(2)}`;
+        document.getElementById('chartZarRate').textContent = `R ${Number(state.config.zarRate).toFixed(4)}`;
+
+        // Category bars
+        const barsEl = document.getElementById('categoryBars');
+        barsEl.innerHTML = state.categories.map(c => {
+          const spent = totals.spentByCat[c.id] || 0;
+          const rem = c.pool - spent;
+          const pct = Math.min(100, c.pool > 0 ? (spent / c.pool) * 100 : 0);
+          const over = rem < 0;
+          return `
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-semibold text-gray-800">${c.label}</span>
+                <span class="tabular-nums ${over ? 'text-red-600 font-bold' : 'text-gray-600'}">
+                  ${fmtThb(rem)} left <span class="text-gray-400">/ ${fmtThb(c.pool)}</span>
+                </span>
+              </div>
+              <div class="h-2.5 rounded-full bg-[#eaf1f3] overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" style="width:${pct.toFixed(1)}%; background-color:${over ? '#dc2626' : c.color};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Expense history
+        const filterVal = document.getElementById('filterCategory').value;
+        const methodFilter = document.getElementById('filterMethod').value;
+        const searchQ = (document.getElementById('searchExpense').value || '').trim().toLowerCase();
+        const filtered = state.expenses
+          .filter(e => filterVal === 'all' || e.category === filterVal)
+          .filter(e => methodFilter === 'all' || (e.method || 'Cash') === methodFilter)
+          .filter(e => {
+            if (!searchQ) return true;
+            const hay = `${e.note || ''} ${e.who || ''} ${e.date || ''} ${e.method || 'Cash'}`.toLowerCase();
+            return hay.includes(searchQ);
+          })
+          .sort((a, b) => (b.id - a.id));
+
+        const listEl = document.getElementById('expenseList');
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="py-8 text-center text-sm text-gray-500">
+              ${state.expenses.length ? 'No matching expenses found.' : 'No expenses logged yet. Tap a preset above or enter your first spend.'}
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = filtered.map(e => {
+            const cat = state.categories.find(c => c.id === e.category) || { short: e.category, color: '#64748b' };
+            const hTag = hotelForDate(e.date);
+            return `
+              <div class="py-2.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="inline-block w-2 h-2 rounded-full shrink-0" style="background:${cat.color};"></span>
+                    <span class="text-sm font-semibold text-gray-900 truncate">${escapeHtml(e.note || cat.short)}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#f0f5f6] text-gray-600">${escapeHtml(cat.short)}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded ${hTag.key === 'kl' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-teal-50 text-teal-800 border border-teal-200'}">${hTag.label}</span>
+                  </div>
+                  <div class="text-[11px] text-gray-500 mt-0.5">${escapeHtml(e.date || '')} · Paid by ${escapeHtml(e.who || 'Shared')} · <span class="font-semibold ${(e.method || 'Cash') === 'Card' ? 'text-blue-600' : 'text-[#0f4c5c]'}">${escapeHtml(e.method || 'Cash')}</span></div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <div class="text-right mr-1">
+                    <div class="text-sm font-bold text-gray-900 tabular-nums">${fmtThb(e.amount)}</div>
+                    <div class="text-[10px] text-gray-500 tabular-nums">~${fmtZar(e.amount)}</div>
+                  </div>
+                  <button data-edit-id="${e.id}" type="button" aria-label="Edit expense" class="edit-exp-btn px-2 py-1 rounded-lg text-[11px] font-semibold text-[#0f4c5c] hover:bg-[#eaf2f4] transition">Edit</button>
+                  <button data-del-id="${e.id}" type="button" aria-label="Delete expense" class="del-exp-btn p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition">✕</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+          listEl.querySelectorAll('.edit-exp-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = Number(btn.dataset.editId);
+              const exp = state.expenses.find(x => x.id === id);
+              if (!exp) return;
+              editingExpenseId = id;
+              document.getElementById('expAmount').value = exp.amount;
+              if (state.categories.some(c => c.id === exp.category)) document.getElementById('expCategory').value = exp.category;
+              document.getElementById('expMethod').value = exp.method || 'Cash';
+              document.getElementById('expWho').value = exp.who || 'Shared';
+              document.getElementById('expDate').value = exp.date || new Date().toISOString().slice(0, 10);
+              document.getElementById('expNote').value = exp.note || '';
+              document.getElementById('expZarPreview').textContent = '~' + fmtZar(exp.amount);
+              document.getElementById('btnSubmitExp').textContent = 'Update Expense';
+              document.getElementById('btnCancelEdit').classList.remove('hidden');
+              document.getElementById('expenseForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+              document.getElementById('expAmount').focus();
+            });
+          });
+          listEl.querySelectorAll('.del-exp-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = Number(btn.dataset.delId);
+              state.expenses = state.expenses.filter(x => x.id !== id);
+              if (editingExpenseId === id) {
+                editingExpenseId = null;
+                document.getElementById('btnSubmitExp').textContent = 'Save Expense';
+                document.getElementById('btnCancelEdit').classList.add('hidden');
+              }
+              saveState();
+              renderAll();
+              showToast('Expense removed');
+            });
+          });
+        }
+
+        // Massages Tab
+        document.getElementById('freeMsgNic').checked = !!state.freeMsgNic;
+        document.getElementById('freeMsgCan').checked = !!state.freeMsgCan;
+        document.getElementById('msgPoolSubtitle').textContent = `${fmtThb(msgLeft)} remaining of ฿9,000 budget (~${fmtZar(msgLeft)})`;
+        const rate = Number(state.massageRate) || 400;
+        const hrs = msgLeft / rate;
+        document.getElementById('msgHoursLeft').textContent = hrs.toFixed(1).replace(/\.0$/, '');
+        document.getElementById('msgPerAdult').textContent = (hrs / 2).toFixed(1).replace(/\.0$/, '') + ' ea';
+        document.getElementById('msgPerThree').textContent = (hrs / 3).toFixed(1).replace(/\.0$/, '') + ' ea';
+        document.querySelectorAll('.rate-btn').forEach(btn => {
+          const active = Number(btn.dataset.rate) === rate;
+          btn.className = active
+            ? 'rate-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0f4c5c] text-white'
+            : 'rate-btn px-2.5 py-1 rounded-md text-xs font-semibold text-gray-700';
+        });
+
+        // Cash & FX Tab
+        document.getElementById('cfgThbHand').value = state.config.thbHand;
+        document.getElementById('cfgAirportUsd').value = state.config.airportUsd;
+        document.getElementById('cfgAirportRate').value = state.config.airportRate;
+        document.getElementById('cfgTownUsd').value = state.config.townUsd;
+        document.getElementById('cfgTownRate').value = state.config.townRate;
+        document.getElementById('cfgZarRate').value = state.config.zarRate;
+        document.getElementById('cfgTotalGross').textContent = `${fmtThb(totals.grossCash)} (~${fmtZar(totals.grossCash)})`;
+        document.getElementById('cfgSheetUrl').value = state.sheetUrl || '';
+        document.getElementById('sheetSyncStatus').textContent = state.lastSync ? `Last sync: ${state.lastSync}` : (state.sheetUrl ? 'Ready to sync' : 'Not connected');
+
+        // Transfers checklist
+        const paidCount = state.transfers.filter(t => t.paid).length;
+        document.getElementById('transfersPaidLabel').textContent = `${paidCount} of ${state.transfers.length} paid`;
+        const trEl = document.getElementById('transferList');
+        trEl.innerHTML = state.transfers.map(t => `
+          <label class="flex items-center justify-between gap-3 p-3 rounded-xl border cursor-pointer transition ${t.paid ? 'bg-[#eef6f7] border-[#0f4c5c]/30' : 'bg-white border-[#d4e3e7]'}">
+            <div class="flex items-center gap-3 min-w-0">
+              <input data-tr-id="${t.id}" type="checkbox" ${t.paid ? 'checked' : ''} class="tr-check w-4 h-4 accent-[#0f4c5c] shrink-0" />
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-[#0f4c5c]">${escapeHtml(t.date)}</div>
+                <div class="text-xs sm:text-sm ${t.paid ? 'line-through text-gray-400' : 'text-gray-800'} truncate">${escapeHtml(t.route)}</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm font-bold tabular-nums ${t.paid ? 'text-gray-400' : 'text-gray-900'}">${fmtThb(t.amount)}</div>
+              <div class="text-[10px] text-gray-500 tabular-nums">~${fmtZar(t.amount)}</div>
+            </div>
+          </label>
+        `).join('');
+        trEl.querySelectorAll('.tr-check').forEach(chk => {
+          chk.addEventListener('change', () => {
+            const tr = state.transfers.find(x => x.id === chk.dataset.trId);
+            if (tr) {
+              tr.paid = chk.checked;
+              saveState();
+              renderAll();
+              showToast(tr.paid ? 'Transfer marked paid' : 'Transfer marked pending');
+            }
+          });
+        });
+
+        // Sync dynamic category dropdowns
+        const expCatSel = document.getElementById('expCategory');
+        const curExpCat = expCatSel.value;
+        expCatSel.innerHTML = state.categories.map(c => `<option value="${c.id}">${escapeHtml(c.label)}</option>`).join('');
+        if (state.categories.some(c => c.id === curExpCat)) expCatSel.value = curExpCat;
+
+        const filtCatSel = document.getElementById('filterCategory');
+        const curFilt = filtCatSel.value;
+        filtCatSel.innerHTML = '<option value="all">All Categories</option>' + state.categories.map(c => `<option value="${c.id}">${escapeHtml(c.label)}</option>`).join('');
+        if (curFilt === 'all' || state.categories.some(c => c.id === curFilt)) filtCatSel.value = curFilt;
+
+        const newPresetCatSel = document.getElementById('newPresetCat');
+        newPresetCatSel.innerHTML = state.categories.map(c => `<option value="${c.id}">${escapeHtml(c.short || c.label)}</option>`).join('');
+
+        // Re-render preset quick-tap buttons dynamically
+        const presetsEl = document.getElementById('presetButtons');
+        presetsEl.innerHTML = state.presets.map(p =>
+          `<button type="button" data-pid="${p.id}" class="preset-btn px-2.5 py-1.5 rounded-lg bg-[#f4f8f9] hover:bg-[#e1edf0] border border-[#d4e3e7] text-xs font-medium text-[#0f4c5c] transition">${escapeHtml(p.label)} (${fmtThb(p.amount)})</button>`
+        ).join('');
+        presetsEl.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = state.presets.find(x => x.id === btn.dataset.pid);
+            if (!p) return;
+            document.getElementById('expAmount').value = p.amount;
+            const targetCat = (state.activeHotel === 'kl' && p.cat === 'food_lanta' && state.categories.some(c => c.id === 'food_kl')) ? 'food_kl' : p.cat;
+            if (state.categories.some(c => c.id === targetCat)) document.getElementById('expCategory').value = targetCat;
+            document.getElementById('expNote').value = p.note || p.label;
+            document.getElementById('expZarPreview').textContent = '~' + fmtZar(p.amount);
+            document.getElementById('expAmount').focus();
+          });
+        });
+
+        // Burn-rate / Safe to spend today
+        const daySel = document.getElementById('tripDaySelect');
+        if (daySel.options.length === 0) {
+          for (let d = 1; d <= 20; d++) {
+            const opt = document.createElement('option');
+            opt.value = d;
+            opt.textContent = d <= 7 ? `Day ${d} (Khao Lak)` : `Day ${d} (Koh Lanta)`;
+            daySel.appendChild(opt);
+          }
+        }
+        daySel.value = state.tripDay || 1;
+        const dNum = Number(state.tripDay) || 1;
+        const earnedToDate = (Math.min(dNum, 7) * 2251) + (Math.max(0, dNum - 7) * 2885);
+        const variance = earnedToDate - totals.totalSpent;
+        document.getElementById('burnTarget').textContent = fmtThb(dNum <= 7 ? 2251 : 2885);
+        document.getElementById('burnCashCard').textContent = `${fmtThb(totals.cashSpent)} / ${fmtThb(totals.cardSpent)}`;
+        const box = document.getElementById('burnStatusBox');
+        const lbl = document.getElementById('burnStatusLabel');
+        const val = document.getElementById('burnVariance');
+        if (variance >= 0) {
+          box.className = 'p-2.5 rounded-xl bg-emerald-50 border border-emerald-200';
+          lbl.className = 'text-[11px] text-emerald-700 font-semibold';
+          lbl.textContent = 'Safe Rollover';
+          val.className = 'text-base sm:text-lg font-extrabold text-emerald-700 tabular-nums';
+          val.textContent = '+' + fmtThb(variance);
+        } else {
+          box.className = 'p-2.5 rounded-xl bg-amber-50 border border-amber-200';
+          lbl.className = 'text-[11px] text-amber-800 font-semibold';
+          lbl.textContent = 'Over Pace';
+          val.className = 'text-base sm:text-lg font-extrabold text-amber-800 tabular-nums';
+          val.textContent = '-' + fmtThb(Math.abs(variance));
+        }
+
+        // Split-Wallet Tracker
+        document.getElementById('walNic').value = state.wallets.nicThb || 0;
+        document.getElementById('walCan').value = state.wallets.canThb || 0;
+        document.getElementById('walUsd').value = state.wallets.usdNotes || 0;
+        const wThb = (Number(state.wallets.nicThb) || 0) + (Number(state.wallets.canThb) || 0) + (Number(state.wallets.usdNotes) || 0) * (Number(state.config.townRate) || 33.6);
+        document.getElementById('walletTotalLabel').textContent = `Tracked: ${fmtThb(wThb)} (~${fmtZar(wThb)})`;
+            const _tot = getTotals(); const _p = (Number(state.wallets.nicThb)||0)+(Number(state.wallets.canThb)||0); const _d = _p - _tot.expectedPhysicalCash; const _rb = document.getElementById('reconcileBox'); const _rt = document.getElementById('reconcileText'); const _sq = document.getElementById('btnSquareUp'); if (_rt) _rt.textContent = `Physical THB: ${fmtThb(_p)} · App expected: ${fmtThb(_tot.expectedPhysicalCash)} (${_d>=0?'+':'-'}${fmtThb(Math.abs(_d))})`; if (_rb) _rb.className = Math.abs(_d)<=50 ? 'p-3 rounded-xl border border-emerald-200 bg-emerald-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs' : 'p-3 rounded-xl border border-amber-200 bg-amber-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs'; if (_sq) _sq.classList.toggle('hidden', Math.abs(_d)<=50 || _d>=0);
+
+        // Excursion Planner
+        const excList = document.getElementById('excursionList');
+        const excPlanned = state.excursions.reduce((sum, x) => sum + (Number(x.cost) || 0), 0);
+        const excPool = (state.categories.find(c => c.id === 'excursions') || { pool: 17000 }).pool;
+        document.getElementById('excPlannerSub').textContent = `${fmtThb(excPlanned)} planned of ${fmtThb(excPool)} pool`;
+        excList.innerHTML = state.excursions.map(x => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg border ${x.done ? 'bg-[#eef6f7] border-[#0f4c5c]/30' : 'bg-white border-[#d4e3e7]'}">
+            <label class="flex items-center gap-2.5 min-w-0 cursor-pointer">
+              <input type="checkbox" data-exc-id="${x.id}" ${x.done ? 'checked' : ''} class="exc-chk w-4 h-4 accent-[#0f4c5c]" />
+              <span class="text-xs sm:text-sm ${x.done ? 'line-through text-gray-400' : 'text-gray-800'} truncate">${escapeHtml(x.name)}</span>
+            </label>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-bold tabular-nums text-gray-700">${fmtThb(x.cost)}</span>
+              <button type="button" data-exc-del="${x.id}" class="exc-del text-gray-400 hover:text-red-600 text-xs px-1">✕</button>
+            </div>
+          </div>
+        `).join('');
+        excList.querySelectorAll('.exc-chk').forEach(chk => {
+          chk.addEventListener('change', () => {
+            const ex = state.excursions.find(a => a.id === chk.dataset.excId);
+            if (ex) { ex.done = chk.checked; saveState(); renderAll(); }
+          });
+        });
+        excList.querySelectorAll('.exc-del').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.excursions = state.excursions.filter(a => a.id !== btn.dataset.excDel);
+            saveState();
+            renderAll();
+          });
+        });
+
+        // Master Converter Rate Label
+        document.getElementById('calcRateLabel').textContent = `฿1 = R ${Number(state.config.zarRate).toFixed(4)}`;
+
+        // Master Categories List
+        const mCatEl = document.getElementById('masterCatList');
+        mCatEl.innerHTML = state.categories.map(c => `
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 p-2.5 rounded-xl bg-[#f4f8f9] border border-[#d4e3e7]">
+            <input type="color" data-cat-color="${c.id}" value="${c.color}" class="mcat-color w-7 h-7 rounded cursor-pointer border-0 shrink-0" />
+            <input type="text" data-cat-name="${c.id}" value="${escapeHtml(c.label)}" class="mcat-name flex-1 min-w-[140px] rounded-lg border border-[#d4e3e7] bg-white px-2.5 py-1 text-xs font-medium" />
+            <input type="number" min="0" step="100" data-cat-pool="${c.id}" value="${c.pool}" class="mcat-pool w-24 rounded-lg border border-[#d4e3e7] bg-white px-2 py-1 text-xs tabular-nums" />
+            <button type="button" data-cat-del="${c.id}" class="mcat-del text-red-600 hover:bg-red-50 rounded-lg px-2 py-1 text-xs font-semibold">Delete</button>
+          </div>
+        `).join('');
+        mCatEl.querySelectorAll('.mcat-color').forEach(inp => inp.addEventListener('change', () => {
+          const c = state.categories.find(x => x.id === inp.dataset.catColor);
+          if (c) { c.color = inp.value; saveState(); renderAll(); }
+        }));
+        mCatEl.querySelectorAll('.mcat-name').forEach(inp => inp.addEventListener('change', () => {
+          const c = state.categories.find(x => x.id === inp.dataset.catName);
+          if (c && inp.value.trim()) { c.label = inp.value.trim(); c.short = c.label.slice(0, 14); saveState(); renderAll(); showToast('Category updated'); }
+        }));
+        mCatEl.querySelectorAll('.mcat-pool').forEach(inp => inp.addEventListener('change', () => {
+          const c = state.categories.find(x => x.id === inp.dataset.catPool);
+          if (c) { c.pool = Math.max(0, Number(inp.value) || 0); saveState(); renderAll(); showToast('Pool updated'); }
+        }));
+        mCatEl.querySelectorAll('.mcat-del').forEach(btn => btn.addEventListener('click', () => {
+          if (state.categories.length <= 1) { showToast('Keep at least one category'); return; }
+          state.categories = state.categories.filter(x => x.id !== btn.dataset.catDel);
+          saveState();
+          renderAll();
+          showToast('Category deleted');
+        }));
+
+        // Master Presets List
+        const mPreEl = document.getElementById('masterPresetList');
+        mPreEl.innerHTML = state.presets.map(p => `
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 p-2.5 rounded-xl bg-[#f4f8f9] border border-[#d4e3e7]">
+            <input type="text" data-pre-name="${p.id}" value="${escapeHtml(p.label)}" class="mpre-name flex-1 min-w-[130px] rounded-lg border border-[#d4e3e7] bg-white px-2.5 py-1 text-xs font-medium" />
+            <input type="number" min="1" step="5" data-pre-amt="${p.id}" value="${p.amount}" class="mpre-amt w-20 rounded-lg border border-[#d4e3e7] bg-white px-2 py-1 text-xs tabular-nums" />
+            <button type="button" data-pre-del="${p.id}" class="mpre-del text-red-600 hover:bg-red-50 rounded-lg px-2 py-1 text-xs font-semibold">Delete</button>
+          </div>
+        `).join('');
+        mPreEl.querySelectorAll('.mpre-name').forEach(inp => inp.addEventListener('change', () => {
+          const p = state.presets.find(x => x.id === inp.dataset.preName);
+          if (p && inp.value.trim()) { p.label = inp.value.trim(); p.note = inp.value.trim(); saveState(); renderAll(); showToast('Preset updated'); }
+        }));
+        mPreEl.querySelectorAll('.mpre-amt').forEach(inp => inp.addEventListener('change', () => {
+          const p = state.presets.find(x => x.id === inp.dataset.preAmt);
+          if (p) { p.amount = Math.max(1, Number(inp.value) || 1); saveState(); renderAll(); showToast('Preset price updated'); }
+        }));
+        mPreEl.querySelectorAll('.mpre-del').forEach(btn => btn.addEventListener('click', () => {
+          state.presets = state.presets.filter(x => x.id !== btn.dataset.preDel);
+          saveState();
+          renderAll();
+          showToast('Preset deleted');
+        }));
+
+        // Daily Included Perks strip
+        const perksEl = document.getElementById('dailyPerksStrip');
+        if (dNum <= 7) {
+          perksEl.textContent = `Day ${dNum} (${dayDateShort(dNum)} · Khao Lak) Included: Buffet breakfast (3), 1× Wai Wai 3-course meal, Taonga Bar cocktail hour & 1 free adult massage each.`;
+        } else if (dNum === 11) {
+          perksEl.textContent = `Day 11 (31 Dec · Koh Lanta) Included: Breakfast (3) & NYE Gala Dinner (฿6,500 already paid in accommodation bill)!`;
+        } else {
+          perksEl.textContent = `Day ${dNum} (${dayDateShort(dNum)} · Koh Lanta) Included: Daily breakfast for 3. Plan ~2 casual meals out-of-pocket.`;
+        }
+
+        // Day-by-Day Breakdown table
+        const dayBody = document.getElementById('dailyBreakdownBody');
+        const toggleDaysBtn = document.getElementById('btnToggleDays');
+        toggleDaysBtn.textContent = showAllDays ? 'Show Current Week' : 'Show All 20 Days';
+        const byDate = {};
+        state.expenses.forEach(e => {
+          const dt = e.date || '';
+          if (!byDate[dt]) byDate[dt] = { cash: 0, card: 0 };
+          if ((e.method || 'Cash') === 'Card') byDate[dt].card += Number(e.amount) || 0;
+          else byDate[dt].cash += Number(e.amount) || 0;
+        });
+        const startD = showAllDays ? 1 : Math.max(1, dNum - 2);
+        const endD = showAllDays ? 20 : Math.min(20, startD + 6);
+        let dayRows = '';
+        for (let d = startD; d <= endD; d++) {
+          const iso = dayDateIso(d);
+          const isKLDay = d <= 7;
+          const target = isKLDay ? 2251 : 2885;
+          const rec = byDate[iso] || { cash: 0, card: 0 };
+          const v = target - (rec.cash + rec.card);
+          const activeRow = d === dNum ? 'bg-[#eef6f7] font-semibold' : '';
+          dayRows += `<tr class="${activeRow}">
+            <td class="py-1.5 pr-2 whitespace-nowrap">D${d} · ${dayDateShort(d)}</td>
+            <td class="py-1.5 pr-2">${isKLDay ? 'KL' : 'Lanta'}</td>
+            <td class="py-1.5 pr-2 text-right">${fmtThb(target)}</td>
+            <td class="py-1.5 pr-2 text-right">${rec.cash ? fmtThb(rec.cash) : '—'}</td>
+            <td class="py-1.5 pr-2 text-right text-blue-600">${rec.card ? fmtThb(rec.card) : '—'}</td>
+            <td class="py-1.5 text-right ${v >= 0 ? 'text-emerald-700' : 'text-red-600 font-bold'}">${v >= 0 ? '+' : '-'}${fmtThb(Math.abs(v))}</td>
+          </tr>`;
+        }
+        dayBody.innerHTML = dayRows;
+
+        // Amy's Mini Allowance Tracker
+        document.getElementById('amyAllowInput').value = state.amyAllowance;
+        const amySpent = state.amySpends.reduce((s, a) => s + (Number(a.amount) || 0), 0);
+        const amyLeft = state.amyAllowance - amySpent;
+        const amyPct = Math.min(100, state.amyAllowance > 0 ? (amySpent / state.amyAllowance) * 100 : 0);
+        document.getElementById('amyLeftText').textContent = `${fmtThb(amyLeft)} left (~${fmtZar(Math.max(0, amyLeft))})`;
+        document.getElementById('amySpentText').textContent = `${fmtThb(amySpent)} spent`;
+        document.getElementById('amyBar').style.width = `${amyPct.toFixed(1)}%`;
+        document.getElementById('amyBar').style.backgroundColor = amyLeft < 0 ? '#dc2626' : '#c87d2e';
+        const amyListEl = document.getElementById('amyList');
+        amyListEl.innerHTML = state.amySpends.length
+          ? state.amySpends.map(a => `
+              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#f4f8f9] text-xs">
+                <span class="truncate text-gray-800">${escapeHtml(a.item)}</span>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="font-bold tabular-nums">${fmtThb(a.amount)}</span>
+                  <button type="button" data-amy-del="${a.id}" class="amy-del text-gray-400 hover:text-red-600">✕</button>
+                </div>
+              </div>`).join('')
+          : '<div class="text-[11px] text-gray-400">No treats logged yet.</div>';
+        amyListEl.querySelectorAll('.amy-del').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.amySpends = state.amySpends.filter(x => x.id !== btn.dataset.amyDel);
+            saveState();
+            renderAll();
+          });
+        });
+
+        // Reconcile Cash Check
+        const physThb = (Number(state.wallets.nicThb) || 0) + (Number(state.wallets.canThb) || 0);
+        const expPhys = totals.expectedPhysicalCash;
+        const diff = physThb - expPhys;
+        const recBox = document.getElementById('reconcileBox');
+        const recTxt = document.getElementById('reconcileText');
+        const sqBtn = document.getElementById('btnSquareUp');
+        recTxt.textContent = `Physical THB: ${fmtThb(physThb)} · App expected: ${fmtThb(expPhys)} (${diff >= 0 ? '+' : '-'}${fmtThb(Math.abs(diff))})`;
+        if (Math.abs(diff) <= 50) {
+          recBox.className = 'p-3 rounded-xl border border-emerald-200 bg-emerald-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs';
+          sqBtn.classList.add('hidden');
+        } else {
+          recBox.className = 'p-3 rounded-xl border border-amber-200 bg-amber-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs';
+          sqBtn.classList.toggle('hidden', diff >= 0);
+        }
+
+        // Actual Currency Exchange Log
+        document.getElementById('chkUseActualFx').checked = !!state.useActualExchanges;
+        const totalUsdSwapped = state.exchanges.reduce((s, x) => s + (Number(x.usd) || 0), 0);
+        const avgRate = totalUsdSwapped > 0 ? (totals.swappedThb / totalUsdSwapped).toFixed(2) : '—';
+        document.getElementById('exchangeSummary').textContent = state.exchanges.length
+          ? `${totalUsdSwapped} USD swapped · Avg ${avgRate} THB/USD · Total ${fmtThb(totals.swappedThb)}`
+          : 'Log real booth swaps to replace estimated rates';
+        const fxListEl = document.getElementById('exchangeList');
+        fxListEl.innerHTML = state.exchanges.map(x => `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-[#f4f8f9] border border-[#d4e3e7] text-xs">
+            <div class="min-w-0">
+              <span class="font-bold text-[#0f4c5c]">$${x.usd}</span> @ <span class="font-semibold tabular-nums">${Number(x.rate).toFixed(2)}</span>
+              <span class="text-gray-500 ml-1">(${escapeHtml(x.date || '')}${x.booth ? ' · ' + escapeHtml(x.booth) : ''})</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-bold tabular-nums">${fmtThb(x.usd * x.rate)}</span>
+              <button type="button" data-fx-del="${x.id}" class="fx-del text-gray-400 hover:text-red-600">✕</button>
+            </div>
+          </div>`).join('');
+        fxListEl.querySelectorAll('.fx-del').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.exchanges = state.exchanges.filter(x => x.id !== btn.dataset.fxDel);
+            saveState();
+            renderAll();
+          });
+        });
+
+        // ATM Withdrawal Logs
+        document.getElementById('atmTotalLabel').textContent = state.atmLogs.length
+          ? `Pulled ${fmtThb(totals.atmThb)} · Fees ${fmtThb(totals.atmFees)}`
+          : 'No ATM withdrawals logged';
+        const atmListEl = document.getElementById('atmList');
+        atmListEl.innerHTML = state.atmLogs.map(x => `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#f4f8f9] text-xs">
+            <span class="text-gray-700">${escapeHtml(x.date || '')} · ATM ${fmtThb(x.thb)}${x.fee ? ` (−${fmtThb(x.feeAmount != null ? x.feeAmount : (state.config.atmFee != null ? state.config.atmFee : 220))} fee)` : ''}</span>
+            <button type="button" data-atm-del="${x.id}" class="atm-del text-gray-400 hover:text-red-600">✕</button>
+          </div>`).join('');
+        atmListEl.querySelectorAll('.atm-del').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.atmLogs = state.atmLogs.filter(x => x.id !== btn.dataset.atmDel);
+            saveState();
+            renderAll();
+          });
+        });
+
+        // Trip Guide: KBV confirm checkbox & Thai phrases
+        document.getElementById('kbvConfirmChk').checked = !!state.kbvConfirmed;
+        const pGrid = document.getElementById('phraseGrid');
+        if (pGrid && !pGrid.dataset.rendered) {
+          pGrid.dataset.rendered = '1';
+          pGrid.innerHTML = THAI_PHRASES.map(p => `
+            <button type="button" data-copy="${escapeHtml(p.th)}" class="copy-btn text-left p-2.5 rounded-xl bg-[#f4f8f9] hover:bg-[#e5f0f2] border border-[#d4e3e7] transition">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-[#0f4c5c]">${escapeHtml(p.en)}</span>
+                <span class="text-[11px] font-medium text-gray-600">${escapeHtml(p.th)}</span>
+              </div>
+              <div class="text-[11px] text-gray-500 mt-0.5">${escapeHtml(p.phon)}</div>
+            </button>`).join('');
+          document.querySelectorAll('.copy-btn').forEach(btn => {
+            btn.addEventListener('click', () => copyText(btn.dataset.copy, 'Copied to clipboard'));
+          });
+        }
+
+        renderChart();
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      function init() {
+        // Default date input
+        document.getElementById('expDate').value = new Date().toISOString().slice(0, 10);
+
+        // Trip day selector
+        document.getElementById('tripDaySelect').addEventListener('change', e => {
+          state.tripDay = Number(e.target.value) || 1;
+          saveState();
+          renderAll();
+        });
+
+        // Quick THB <-> ZAR converter
+        document.getElementById('calcThb').addEventListener('input', e => {
+          const v = Number(e.target.value) || 0;
+          document.getElementById('calcZar').value = v ? Math.round(v * state.config.zarRate) : '';
+          document.getElementById('tipResult').textContent = '';
+        });
+        document.getElementById('calcZar').addEventListener('input', e => {
+          const v = Number(e.target.value) || 0;
+          document.getElementById('calcThb').value = v ? Math.round(v / (state.config.zarRate || 0.5178)) : '';
+          document.getElementById('tipResult').textContent = '';
+        });
+        document.querySelectorAll('.tip-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const base = Number(document.getElementById('calcThb').value) || 0;
+            const total = Math.round(base * (1 + Number(btn.dataset.tip)));
+            document.getElementById('tipResult').textContent = base ? `Total: ${fmtThb(total)} (~${fmtZar(total)})` : 'Enter THB';
+          });
+        });
+        document.getElementById('btnTipRound').addEventListener('click', () => {
+          const base = Number(document.getElementById('calcThb').value) || 0;
+          const rounded = Math.ceil(base / 100) * 100;
+          document.getElementById('tipResult').textContent = base ? `Pay ${fmtThb(rounded)} (tip ${fmtThb(rounded - base)})` : 'Enter THB';
+        });
+
+        // Split-wallet inputs
+        [['walNic', 'nicThb'], ['walCan', 'canThb'], ['walUsd', 'usdNotes']].forEach(([id, key]) => {
+          document.getElementById(id).addEventListener('input', e => {
+            state.wallets[key] = Math.max(0, Number(e.target.value) || 0);
+            saveState();
+            const wThb = (Number(state.wallets.nicThb) || 0) + (Number(state.wallets.canThb) || 0) + (Number(state.wallets.usdNotes) || 0) * (Number(state.config.townRate) || 33.6);
+            document.getElementById('walletTotalLabel').textContent = `Tracked: ${fmtThb(wThb)} (~${fmtZar(wThb)})`;
+            const _tot = getTotals(); const _p = (Number(state.wallets.nicThb)||0)+(Number(state.wallets.canThb)||0); const _d = _p - _tot.expectedPhysicalCash; const _rb = document.getElementById('reconcileBox'); const _rt = document.getElementById('reconcileText'); const _sq = document.getElementById('btnSquareUp'); if (_rt) _rt.textContent = `Physical THB: ${fmtThb(_p)} · App expected: ${fmtThb(_tot.expectedPhysicalCash)} (${_d>=0?'+':'-'}${fmtThb(Math.abs(_d))})`; if (_rb) _rb.className = Math.abs(_d)<=50 ? 'p-3 rounded-xl border border-emerald-200 bg-emerald-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs' : 'p-3 rounded-xl border border-amber-200 bg-amber-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs'; if (_sq) _sq.classList.toggle('hidden', Math.abs(_d)<=50 || _d>=0);
+          });
+        });
+
+        // Add Excursion
+        document.getElementById('btnAddExc').addEventListener('click', () => {
+          const name = document.getElementById('newExcName').value.trim();
+          const cost = Math.max(0, Number(document.getElementById('newExcCost').value) || 0);
+          if (!name) { showToast('Enter a trip name'); return; }
+          state.excursions.push({ id: 'ex' + Date.now(), name, cost, done: false });
+          document.getElementById('newExcName').value = '';
+          document.getElementById('newExcCost').value = '';
+          saveState();
+          renderAll();
+          showToast('Excursion added');
+        });
+
+        // Add Master Category
+        document.getElementById('addCatForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const label = document.getElementById('newCatLabel').value.trim();
+          const pool = Math.max(0, Number(document.getElementById('newCatPool').value) || 0);
+          const color = document.getElementById('newCatColor').value || '#0f766e';
+          if (!label) return;
+          state.categories.push({ id: 'cat_' + Date.now(), label, short: label.slice(0, 14), pool, color, days: 20 });
+          document.getElementById('newCatLabel').value = '';
+          document.getElementById('newCatPool').value = '';
+          saveState();
+          renderAll();
+          showToast('Category added');
+        });
+
+        // Add Master Preset
+        document.getElementById('addPresetForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const label = document.getElementById('newPresetLabel').value.trim();
+          const amount = Math.max(1, Number(document.getElementById('newPresetAmt').value) || 1);
+          const cat = document.getElementById('newPresetCat').value;
+          if (!label) return;
+          state.presets.push({ id: 'p' + Date.now(), label, amount, cat, note: label });
+          document.getElementById('newPresetLabel').value = '';
+          document.getElementById('newPresetAmt').value = '';
+          saveState();
+          renderAll();
+          showToast('Preset added');
+        });
+
+        // Navigation
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+        document.getElementById('btnJumpLog').addEventListener('click', () => switchTab('log'));
+
+        // Hotel toggle
+        document.getElementById('btnHotelKL').addEventListener('click', () => {
+          state.activeHotel = 'kl';
+          saveState();
+          renderAll();
+        });
+        document.getElementById('btnHotelLanta').addEventListener('click', () => {
+          state.activeHotel = 'lanta';
+          saveState();
+          renderAll();
+        });
+
+        // Expense amount live ZAR preview
+        document.getElementById('expAmount').addEventListener('input', e => {
+          document.getElementById('expZarPreview').textContent = '~' + fmtZar(e.target.value);
+        });
+
+        // Expense form submit
+        document.getElementById('expenseForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const amount = Number(document.getElementById('expAmount').value);
+          if (!amount || amount <= 0) return;
+          const payload = {
+            amount,
+            category: document.getElementById('expCategory').value,
+            method: document.getElementById('expMethod').value || 'Cash',
+            who: document.getElementById('expWho').value,
+            date: document.getElementById('expDate').value || new Date().toISOString().slice(0, 10),
+            note: document.getElementById('expNote').value.trim()
+          };
+          if (editingExpenseId !== null) {
+            const idx = state.expenses.findIndex(x => x.id === editingExpenseId);
+            if (idx !== -1) state.expenses[idx] = { ...state.expenses[idx], ...payload };
+            editingExpenseId = null;
+            document.getElementById('btnSubmitExp').textContent = 'Save Expense';
+            document.getElementById('btnCancelEdit').classList.add('hidden');
+            showToast('Updated ' + fmtThb(amount));
+          } else {
+            state.expenses.push({ id: Date.now(), ...payload });
+            showToast('Saved ' + fmtThb(amount));
+          }
+          document.getElementById('expAmount').value = '';
+          document.getElementById('expNote').value = '';
+          document.getElementById('expZarPreview').textContent = '~R 0';
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('filterCategory').addEventListener('change', renderAll);
+
+        // Massage tab controls
+        document.getElementById('freeMsgNic').addEventListener('change', e => {
+          state.freeMsgNic = e.target.checked;
+          saveState();
+          renderAll();
+        });
+        document.getElementById('freeMsgCan').addEventListener('change', e => {
+          state.freeMsgCan = e.target.checked;
+          saveState();
+          renderAll();
+        });
+        document.querySelectorAll('.rate-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.massageRate = Number(btn.dataset.rate);
+            saveState();
+            renderAll();
+          });
+        });
+        document.querySelectorAll('.quick-msg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const amt = Number(btn.dataset.quickMsg);
+            state.expenses.push({
+              id: Date.now(),
+              amount: amt,
+              category: 'massages',
+              who: 'Shared',
+              date: new Date().toISOString().slice(0, 10),
+              note: btn.dataset.label
+            });
+            saveState();
+            renderAll();
+            showToast(`Logged ${btn.dataset.label} (${fmtThb(amt)})`);
+          });
+        });
+
+        // Config inputs
+        const cfgMap = [
+          ['cfgThbHand', 'thbHand'],
+          ['cfgAirportUsd', 'airportUsd'],
+          ['cfgAirportRate', 'airportRate'],
+          ['cfgTownUsd', 'townUsd'],
+          ['cfgTownRate', 'townRate'],
+          ['cfgZarRate', 'zarRate']
+        ];
+        cfgMap.forEach(([id, key]) => {
+          document.getElementById(id).addEventListener('input', e => {
+            const v = Number(e.target.value);
+            if (!isNaN(v) && v >= 0) {
+              state.config[key] = v;
+              saveState();
+              renderAll();
+            }
+          });
+        });
+
+        // Export JSON
+        document.getElementById('btnExportJson').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'thailand-budget-backup.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('JSON backup exported');
+        });
+
+        // Import JSON
+        document.getElementById('inputImportJson').addEventListener('change', e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (parsed && typeof parsed === 'object') {
+                state = {
+                  ...structuredClone(DEFAULT_STATE),
+                  ...parsed,
+                  config: { ...DEFAULT_STATE.config, ...(parsed.config || {}) },
+                  transfers: Array.isArray(parsed.transfers) ? parsed.transfers : structuredClone(DEFAULT_STATE.transfers),
+                  expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+                };
+                saveState();
+                renderAll();
+                showToast('Backup imported successfully');
+              }
+            } catch (err) {
+              showToast('Could not read JSON file');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        // Export CSV
+        document.getElementById('btnExportCsv').addEventListener('click', () => {
+          const rows = [['Date', 'Category', 'Method', 'Paid By', 'Amount (THB)', 'Est. ZAR', 'Note']];
+          state.expenses.forEach(e => {
+            rows.push([
+              e.date || '',
+              e.category || '',
+              e.method || 'Cash',
+              e.who || '',
+              e.amount || 0,
+              Math.round((Number(e.amount) || 0) * state.config.zarRate),
+              `"${String(e.note || '').replace(/"/g, '""')}"`
+            ]);
+          });
+          const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'thailand-expenses.csv';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('CSV exported');
+        });
+
+        // Reset modal
+        document.getElementById('btnResetAll').addEventListener('click', () => {
+          openConfirm(
+            'Reset Budget App?',
+            'This clears all logged expenses and restores your starting $1,800 USD + ฿1,300 cash pool and default rates.',
+            () => {
+              state = structuredClone(DEFAULT_STATE);
+              saveState();
+              renderAll();
+              showToast('App reset to defaults');
+            }
+          );
+        });
+        document.getElementById('modalCancel').addEventListener('click', closeConfirm);
+        document.getElementById('modalConfirm').addEventListener('click', () => {
+          if (pendingModalAction) pendingModalAction();
+          closeConfirm();
+        });
+
+        // --- Auth helpers (local browser storage) ---
+        function getUsers() {
+          try { return JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || '[]'); } catch (e) { return []; }
+        }
+        function saveUsers(u) {
+          try { localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(u)); } catch (e) {}
+        }
+        function simpleHash(str) {
+          let h = 2166136261;
+          for (let i = 0; i < str.length; i++) {
+            h ^= str.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+          }
+          return (h >>> 0).toString(16);
+        }
+        function getSession() {
+          try { return JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || 'null'); } catch (e) { return null; }
+        }
+        function setSession(user) {
+          try {
+            if (user) localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(user));
+            else localStorage.removeItem(AUTH_SESSION_KEY);
+          } catch (e) {}
+        }
+        function updateAuthUI() {
+          const user = getSession();
+          const authEl = document.getElementById('authView');
+          const shellEl = document.getElementById('appShell');
+          if (user) {
+            authEl.classList.add('hidden');
+            shellEl.classList.remove('hidden');
+            document.getElementById('headerUser').textContent = user.name || user.email;
+            const whoSel = document.getElementById('expWho');
+            if ([...whoSel.options].some(o => o.value === user.name)) whoSel.value = user.name;
+            renderAll();
+          } else {
+            shellEl.classList.add('hidden');
+            authEl.classList.remove('hidden');
+          }
+        }
+        document.getElementById('authTabLogin').addEventListener('click', () => {
+          document.getElementById('loginForm').classList.remove('hidden');
+          document.getElementById('registerForm').classList.add('hidden');
+          document.getElementById('authTabLogin').className = 'py-2 rounded-lg text-xs font-semibold bg-[#0f4c5c] text-white transition';
+          document.getElementById('authTabRegister').className = 'py-2 rounded-lg text-xs font-semibold text-gray-700 transition';
+        });
+        document.getElementById('authTabRegister').addEventListener('click', () => {
+          document.getElementById('registerForm').classList.remove('hidden');
+          document.getElementById('loginForm').classList.add('hidden');
+          document.getElementById('authTabRegister').className = 'py-2 rounded-lg text-xs font-semibold bg-[#0f4c5c] text-white transition';
+          document.getElementById('authTabLogin').className = 'py-2 rounded-lg text-xs font-semibold text-gray-700 transition';
+        });
+        document.getElementById('registerForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const name = document.getElementById('regName').value.trim();
+          const email = document.getElementById('regEmail').value.trim().toLowerCase();
+          const pw = document.getElementById('regPassword').value;
+          const errEl = document.getElementById('regError');
+          const users = getUsers();
+          if (users.some(u => u.email === email)) {
+            errEl.textContent = 'An account with this email already exists.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          errEl.classList.add('hidden');
+          const user = { name, email, hash: simpleHash(email + ':' + pw) };
+          users.push(user);
+          saveUsers(users);
+          setSession({ name: user.name, email: user.email });
+          showToast(`Welcome, ${name}!`);
+          updateAuthUI();
+        });
+        document.getElementById('loginForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+          const pw = document.getElementById('loginPassword').value;
+          const errEl = document.getElementById('loginError');
+          const match = getUsers().find(u => u.email === email && u.hash === simpleHash(email + ':' + pw));
+          if (!match) {
+            errEl.textContent = 'Invalid email or password (register first if new on this device).';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          errEl.classList.add('hidden');
+          setSession({ name: match.name, email: match.email });
+          showToast(`Signed in as ${match.name}`);
+          updateAuthUI();
+        });
+        const doLogout = () => {
+          setSession(null);
+          showToast('Signed out');
+          updateAuthUI();
+        };
+        document.getElementById('btnLogout').addEventListener('click', doLogout);
+        document.getElementById('btnLogoutMobile').addEventListener('click', doLogout);
+
+        // --- Google Sheets Web App Sync ---
+        document.getElementById('cfgSheetUrl').addEventListener('input', e => {
+          state.sheetUrl = e.target.value.trim();
+          saveState();
+          document.getElementById('sheetSyncStatus').textContent = state.sheetUrl ? 'Ready to sync' : 'Not connected';
+        });
+        document.getElementById('btnSheetPush').addEventListener('click', async () => {
+          const url = (state.sheetUrl || '').trim();
+          if (!url.startsWith('https://')) {
+            showToast('Paste a valid https:// Apps Script URL first');
+            return;
+          }
+          try {
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(state)
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            state.lastSync = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            saveState();
+            renderAll();
+            showToast('Synced to Google Sheet');
+          } catch (err) {
+            showToast('Sync failed — check Web App URL & access');
+          }
+        });
+        document.getElementById('btnSheetPull').addEventListener('click', async () => {
+          const url = (state.sheetUrl || '').trim();
+          if (!url.startsWith('https://')) {
+            showToast('Paste a valid https:// Apps Script URL first');
+            return;
+          }
+          try {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            if (data && typeof data === 'object' && Array.isArray(data.expenses)) {
+              state = {
+                ...structuredClone(DEFAULT_STATE),
+                ...data,
+                sheetUrl: url,
+                lastSync: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                config: { ...DEFAULT_STATE.config, ...(data.config || {}) },
+                transfers: Array.isArray(data.transfers) ? data.transfers : structuredClone(DEFAULT_STATE.transfers),
+                expenses: data.expenses
+              };
+              saveState();
+              renderAll();
+              showToast('Pulled latest data from Sheet');
+            } else {
+              showToast('No saved trip data found in Sheet yet');
+            }
+          } catch (err) {
+            showToast('Pull failed — check Web App URL & access');
+          }
+        });
+        document.getElementById('btnCopyScript').addEventListener('click', () => {
+          const copyFallback = () => {
+            const ta = document.createElement('textarea');
+            ta.value = APPS_SCRIPT_SNIPPET;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(APPS_SCRIPT_SNIPPET).catch(copyFallback);
+          } else {
+            copyFallback();
+          }
+          showToast('Apps Script code copied');
+        });
+
+        // Cancel edit button
+        document.getElementById('btnCancelEdit').addEventListener('click', () => {
+          editingExpenseId = null;
+          document.getElementById('expAmount').value = '';
+          document.getElementById('expNote').value = '';
+          document.getElementById('expZarPreview').textContent = '~R 0';
+          document.getElementById('btnSubmitExp').textContent = 'Save Expense';
+          document.getElementById('btnCancelEdit').classList.add('hidden');
+        });
+
+        // Expense search & method filter
+        document.getElementById('searchExpense').addEventListener('input', renderAll);
+        document.getElementById('filterMethod').addEventListener('change', renderAll);
+
+        // Toggle 20-day breakdown
+        document.getElementById('btnToggleDays').addEventListener('click', () => {
+          showAllDays = !showAllDays;
+          renderAll();
+        });
+
+        // Amy's Allowance handlers
+        document.getElementById('amyAllowInput').addEventListener('change', e => {
+          state.amyAllowance = Math.max(0, Number(e.target.value) || 0);
+          saveState();
+          renderAll();
+          showToast('Amy allowance updated');
+        });
+        document.getElementById('btnAddAmy').addEventListener('click', () => {
+          const item = document.getElementById('amyItemInput').value.trim();
+          const amt = Number(document.getElementById('amyAmtInput').value) || 0;
+          if (!item || amt <= 0) { showToast('Enter item and THB amount'); return; }
+          state.amySpends.push({ id: 'a' + Date.now(), item, amount: amt });
+          if (document.getElementById('amySyncMain').checked) {
+            const bufCat = state.categories.some(c => c.id === 'buffer') ? 'buffer' : state.categories[0].id;
+            state.expenses.push({
+              id: Date.now(),
+              amount: amt,
+              category: bufCat,
+              method: 'Cash',
+              who: 'Amy',
+              date: document.getElementById('expDate').value || new Date().toISOString().slice(0, 10),
+              note: "Amy: " + item
+            });
+          }
+          document.getElementById('amyItemInput').value = '';
+          document.getElementById('amyAmtInput').value = '';
+          saveState();
+          renderAll();
+          showToast('Added ' + fmtThb(amt) + " for Amy");
+        });
+
+        // Square Up Cash Reconciliation
+        document.getElementById('btnSquareUp').addEventListener('click', () => {
+          const totals = getTotals();
+          const phys = (Number(state.wallets.nicThb) || 0) + (Number(state.wallets.canThb) || 0);
+          const diff = phys - totals.expectedPhysicalCash;
+          if (diff >= 0) return;
+          const shortAmt = Math.abs(Math.round(diff));
+          const bufCat = state.categories.some(c => c.id === 'buffer') ? 'buffer' : state.categories[0].id;
+          state.expenses.push({
+            id: Date.now(),
+            amount: shortAmt,
+            category: bufCat,
+            method: 'Cash',
+            who: 'Shared',
+            date: new Date().toISOString().slice(0, 10),
+            note: 'Cash count reconciliation adjustment'
+          });
+          saveState();
+          renderAll();
+          showToast('Logged ' + fmtThb(shortAmt) + ' adjustment');
+        });
+
+        // Actual Currency Exchange Log
+        const todayIso = new Date().toISOString().slice(0, 10);
+        document.getElementById('fxDate').value = todayIso;
+        document.getElementById('atmDate').value = todayIso;
+        document.getElementById('chkUseActualFx').addEventListener('change', e => {
+          state.useActualExchanges = e.target.checked;
+          saveState();
+          renderAll();
+          showToast(state.useActualExchanges ? 'Using logged swaps for cash pool' : 'Using estimated exchange rates');
+        });
+        document.getElementById('btnAddFx').addEventListener('click', () => {
+          const usd = Number(document.getElementById('fxUsd').value) || 0;
+          const rate = Number(document.getElementById('fxRate').value) || 0;
+          if (usd <= 0 || rate <= 0) { showToast('Enter USD and rate'); return; }
+          state.exchanges.push({
+            id: 'fx' + Date.now(),
+            date: document.getElementById('fxDate').value || todayIso,
+            usd,
+            rate,
+            booth: document.getElementById('fxBooth').value.trim()
+          });
+          document.getElementById('fxUsd').value = '';
+          document.getElementById('fxRate').value = '';
+          document.getElementById('fxBooth').value = '';
+          saveState();
+          renderAll();
+          showToast('Swap logged: ' + fmtThb(usd * rate));
+        });
+        document.getElementById('btnAddAtm').addEventListener('click', () => {
+          const thb = Number(document.getElementById('atmThb').value) || 0;
+          if (thb <= 0) { showToast('Enter THB pulled'); return; }
+          state.atmLogs.push({
+            id: 'atm' + Date.now(),
+            date: document.getElementById('atmDate').value || todayIso,
+            thb,
+            fee: document.getElementById('atmFeeChk').checked,
+            feeAmount: Number(state.config.atmFee != null ? state.config.atmFee : 220) || 0
+          });
+          document.getElementById('atmThb').value = '';
+          saveState();
+          renderAll();
+          showToast('ATM withdrawal logged');
+        });
+
+        // KBV transfer reminder checkbox
+        document.getElementById('kbvConfirmChk').addEventListener('change', e => {
+          state.kbvConfirmed = e.target.checked;
+          saveState();
+          showToast(e.target.checked ? 'KBV transfer marked booked' : 'KBV reminder active');
+        });
+
+        bindTripManager();
+        updateAuthUI();
+      }
+
+      function parseStaysText(txt) {
+        return (txt || '').split('\n').map(line => line.trim()).filter(Boolean).map((line, idx) => {
+          const parts = line.split('|').map(p => p.trim());
+          const label = parts[0] || ('Stay ' + (idx + 1));
+          return {
+            id: label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('stay' + idx),
+            label,
+            start: parts[1] || '',
+            end: parts[2] || ''
+          };
+        });
+      }
+
+      function renderTripManager() {
+        const meta = getTripMeta();
+        const ids = Object.keys(tripStore.trips || {});
+        const pillWrap = document.getElementById('tripListContainer');
+        if (pillWrap) {
+          pillWrap.innerHTML = ids.map(id => {
+            const t = tripStore.trips[id];
+            const tm = (t && t.tripMeta) || { name: id, localSymbol: '฿' };
+            const active = id === tripStore.activeId;
+            return `<button type="button" data-switch-trip="${id}" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition ${active ? 'bg-[#0f4c5c] text-white border-[#0f4c5c]' : 'bg-white text-gray-700 border-[#d4e3e7] hover:bg-[#f4f8f9]'}">${tm.localSymbol || ''} ${tm.name || id}</button>`;
+          }).join('');
+          pillWrap.querySelectorAll('[data-switch-trip]').forEach(btn => {
+            btn.addEventListener('click', () => switchTrip(btn.dataset.switchTrip));
+          });
+        }
+
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; };
+        setVal('tmName', meta.name || '');
+        setVal('tmDest', meta.destination || '');
+        setVal('tmStart', meta.startDate || '');
+        setVal('tmEnd', meta.endDate || '');
+        setVal('tmLocalCode', meta.localCode || 'THB');
+        setVal('tmLocalSym', meta.localSymbol || '฿');
+        setVal('tmHomeCode', meta.homeCode || 'ZAR');
+        setVal('tmHomeSym', meta.homeSymbol || 'R');
+        setVal('tmTravelers', (meta.travelers || ['Nicolas', 'Candice', 'Amy']).join(', '));
+        setVal('tmStays', (meta.stays || []).map(s => [s.label, s.start, s.end].filter(Boolean).join(' | ')).join('\n'));
+
+        const hint = document.getElementById('tmNightsHint');
+        if (hint) {
+          const n = getTripNights(meta);
+          hint.textContent = `${n} ${n === 1 ? 'night' : 'nights'} · ${(meta.travelers || []).length || 1} travelers`;
+        }
+        const delBtn = document.getElementById('btnDeleteTrip');
+        if (delBtn) delBtn.classList.toggle('hidden', ids.length <= 1);
+      }
+
+      function renderTripModalList() {
+        const list = document.getElementById('tripModalList');
+        if (!list) return;
+        const ids = Object.keys(tripStore.trips || {});
+        list.innerHTML = ids.map(id => {
+          const t = tripStore.trips[id];
+          const tm = (t && t.tripMeta) || { name: id, localSymbol: '฿', localCode: 'THB' };
+          const active = id === tripStore.activeId;
+          const count = (t && Array.isArray(t.expenses)) ? t.expenses.length : 0;
+          return `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${active ? 'border-[#0f4c5c] bg-[#f4f8f9]' : 'border-[#d4e3e7] bg-white'}">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[#0f4c5c] truncate">${tm.name || id} ${active ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-[#0f4c5c] text-white">Active</span>' : ''}</div>
+              <div class="text-[11px] text-gray-500 truncate">${formatTripDateRange(tm)} · ${tm.localCode || ''} (${tm.localSymbol || ''}) · ${count} logged</div>
+            </div>
+            <button type="button" data-modal-switch="${id}" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold ${active ? 'bg-gray-200 text-gray-600' : 'bg-[#0f4c5c] text-white hover:bg-[#1a697d]'}">${active ? 'Open' : 'Switch'}</button>
+          </div>`;
+        }).join('');
+        list.querySelectorAll('[data-modal-switch]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            switchTrip(btn.dataset.modalSwitch);
+            document.getElementById('tripModal').classList.add('hidden');
+          });
+        });
+      }
+
+      function switchTrip(id) {
+        if (!tripStore.trips[id]) return;
+        saveState();
+        tripStore.activeId = id;
+        state = normalizeTripState(tripStore.trips[id]);
+        persistTripStore();
+        renderAll();
+        showToast('Switched to ' + (state.tripMeta.name || id));
+      }
+
+      function buildTemplateData(template, budget) {
+        const b = Math.max(0, Number(budget) || 0);
+        if (template === 'roadtrip') {
+          return {
+            categories: [
+              { id: 'food', label: 'Food & Braai / Dining', pool: Math.round(b * 0.40), color: '#0f4c5c' },
+              { id: 'fuel', label: 'Fuel & Tolls', pool: Math.round(b * 0.28), color: '#c87d2e' },
+              { id: 'activities', label: 'Activities & Parks', pool: Math.round(b * 0.20), color: '#2b7a78' },
+              { id: 'buffer', label: 'Snacks & Buffer', pool: Math.round(b * 0.12), color: '#6b7280' }
+            ],
+            presets: [
+              { id: 'p1', label: 'Coffee & Rusks', amount: Math.round(b * 0.015), category: 'food' },
+              { id: 'p2', label: 'Roadside Lunch', amount: Math.round(b * 0.05), category: 'food' },
+              { id: 'p3', label: 'Fuel Fill-Up', amount: Math.round(b * 0.15), category: 'fuel' }
+            ]
+          };
+        }
+        if (template === 'city') {
+          return {
+            categories: [
+              { id: 'food', label: 'Food, Cafes & Drinks', pool: Math.round(b * 0.42), color: '#0f4c5c' },
+              { id: 'transport', label: 'Metro, Trains & Taxis', pool: Math.round(b * 0.18), color: '#c87d2e' },
+              { id: 'activities', label: 'Museums & Tours', pool: Math.round(b * 0.25), color: '#2b7a78' },
+              { id: 'buffer', label: 'Shopping & Buffer', pool: Math.round(b * 0.15), color: '#6b7280' }
+            ],
+            presets: [
+              { id: 'p1', label: 'Coffee & Pastry', amount: Math.round(b * 0.01), category: 'food' },
+              { id: 'p2', label: 'Metro Day Pass', amount: Math.round(b * 0.015), category: 'transport' },
+              { id: 'p3', label: 'Dinner for Family', amount: Math.round(b * 0.06), category: 'food' }
+            ]
+          };
+        }
+        if (template === 'blank') {
+          return {
+            categories: [
+              { id: 'general', label: 'General Spending', pool: b, color: '#0f4c5c' }
+            ],
+            presets: []
+          };
+        }
+        return {
+          categories: [
+            { id: 'food', label: 'Food & Drinks', pool: Math.round(b * 0.42), color: '#0f4c5c' },
+            { id: 'spa', label: 'Massages & Spa', pool: Math.round(b * 0.16), color: '#c87d2e' },
+            { id: 'tours', label: 'Excursions & Tours', pool: Math.round(b * 0.30), color: '#2b7a78' },
+            { id: 'buffer', label: 'Pocket Money / Buffer', pool: Math.round(b * 0.12), color: '#6b7280' }
+          ],
+          presets: [
+            { id: 'p1', label: 'Convenience Store Run', amount: Math.round(b * 0.01), category: 'food' },
+            { id: 'p2', label: 'Beach Drinks', amount: Math.round(b * 0.02), category: 'food' },
+            { id: 'p3', label: 'Dinner Out', amount: Math.round(b * 0.05), category: 'food' }
+          ]
+        };
+      }
+
+      function bindTripManager() {
+        const modal = document.getElementById('tripModal');
+        const openModal = () => { renderTripModalList(); modal.classList.remove('hidden'); };
+        const closeModal = () => modal.classList.add('hidden');
+
+        document.getElementById('btnTripSwitcher').addEventListener('click', openModal);
+        document.getElementById('btnOpenNewTrip').addEventListener('click', openModal);
+        document.getElementById('tripModalClose').addEventListener('click', closeModal);
+        document.getElementById('ntCancel').addEventListener('click', closeModal);
+
+        modal.querySelectorAll('.cur-pick').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [code, sym, rate] = btn.dataset.curPick.split('|');
+            document.getElementById('ntLocalCode').value = code;
+            document.getElementById('ntLocalSym').value = sym;
+            document.getElementById('ntFxRate').value = rate;
+          });
+        });
+
+        document.getElementById('tripMetaForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const name = document.getElementById('tmName').value.trim();
+          if (!name) return;
+          const travelers = document.getElementById('tmTravelers').value.split(',').map(x => x.trim()).filter(Boolean);
+          state.tripMeta = {
+            ...getTripMeta(),
+            name,
+            destination: document.getElementById('tmDest').value.trim(),
+            startDate: document.getElementById('tmStart').value,
+            endDate: document.getElementById('tmEnd').value,
+            localCode: (document.getElementById('tmLocalCode').value.trim() || 'THB').toUpperCase(),
+            localSymbol: document.getElementById('tmLocalSym').value.trim() || '฿',
+            homeCode: (document.getElementById('tmHomeCode').value.trim() || 'ZAR').toUpperCase(),
+            homeSymbol: document.getElementById('tmHomeSym').value.trim() || 'R',
+            travelers: travelers.length ? travelers : ['Nicolas', 'Candice'],
+            stays: parseStaysText(document.getElementById('tmStays').value)
+          };
+          saveState();
+          renderAll();
+          showToast('Trip settings saved');
+        });
+
+        document.getElementById('newTripForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const name = document.getElementById('ntName').value.trim();
+          if (!name) return;
+          const tpl = document.getElementById('ntTemplate').value;
+          const budget = Math.max(0, Number(document.getElementById('ntBudget').value) || 0);
+          const localCode = (document.getElementById('ntLocalCode').value.trim() || 'EUR').toUpperCase();
+          const localSymbol = document.getElementById('ntLocalSym').value.trim() || '€';
+          const fxRate = Math.max(0.0001, Number(document.getElementById('ntFxRate').value) || 1);
+          const travelers = document.getElementById('ntTravelers').value.split(',').map(x => x.trim()).filter(Boolean);
+          const tplData = buildTemplateData(tpl, budget);
+          const newId = 'trip-' + Date.now();
+          const newTrip = normalizeTripState({
+            tripMeta: {
+              id: newId,
+              name,
+              destination: name,
+              startDate: document.getElementById('ntStart').value,
+              endDate: document.getElementById('ntEnd').value,
+              travelers: travelers.length ? travelers : ['Nicolas', 'Candice'],
+              localCode,
+              localSymbol,
+              homeCode: 'ZAR',
+              homeSymbol: 'R',
+              stays: []
+            },
+            config: {
+              thbHand: budget,
+              airportUsd: 0,
+              airportRate: 1,
+              townUsd: 0,
+              townRate: 1,
+              zarRate: localCode === 'ZAR' ? 1 : fxRate,
+              atmFee: localCode === 'THB' ? 220 : 0
+            },
+            wallets: { nicThb: budget, canThb: 0, usdNotes: 0 },
+            categories: tplData.categories,
+            presets: tplData.presets,
+            excursions: [],
+            transfers: [],
+            exchanges: [],
+            atmLogs: [],
+            amyAllowance: 0,
+            amySpends: [],
+            sheetUrl: state.sheetUrl || '',
+            expenses: []
+          });
+          saveState();
+          tripStore.activeId = newId;
+          tripStore.trips[newId] = newTrip;
+          state = newTrip;
+          persistTripStore();
+          document.getElementById('newTripForm').reset();
+          closeModal();
+          renderAll();
+          showToast('Created ' + name);
+        });
+
+        document.getElementById('btnDuplicateTrip').addEventListener('click', () => {
+          const copy = structuredClone(state);
+          const newId = 'trip-' + Date.now();
+          copy.tripMeta.id = newId;
+          copy.tripMeta.name = (state.tripMeta.name || 'Holiday') + ' (Copy)';
+          copy.expenses = [];
+          copy.exchanges = [];
+          copy.atmLogs = [];
+          copy.amySpends = [];
+          tripStore.activeId = newId;
+          tripStore.trips[newId] = copy;
+          state = copy;
+          persistTripStore();
+          renderAll();
+          showToast('Duplicated as clean template');
+        });
+
+        document.getElementById('btnDeleteTrip').addEventListener('click', () => {
+          const ids = Object.keys(tripStore.trips || {});
+          if (ids.length <= 1) return;
+          openConfirm(
+            'Delete Holiday?',
+            'Remove "' + (state.tripMeta.name || 'this trip') + '" from this device? Export JSON first if you want a backup.',
+            () => {
+              delete tripStore.trips[tripStore.activeId];
+              const nextId = Object.keys(tripStore.trips)[0];
+              tripStore.activeId = nextId;
+              state = normalizeTripState(tripStore.trips[nextId]);
+              persistTripStore();
+              renderAll();
+              showToast('Trip deleted');
+            }
+          );
+        });
+
+        document.getElementById('btnExportTrip').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const slug = (getTripMeta().name || 'holiday').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          a.href = url;
+          a.download = slug + '-budget.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('Exported JSON backup');
+        });
+
+        document.getElementById('importTripFile').addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              const imported = normalizeTripState(parsed);
+              const newId = imported.tripMeta.id && !tripStore.trips[imported.tripMeta.id]
+                ? imported.tripMeta.id
+                : 'trip-' + Date.now();
+              imported.tripMeta.id = newId;
+              tripStore.activeId = newId;
+              tripStore.trips[newId] = imported;
+              state = imported;
+              persistTripStore();
+              renderAll();
+              showToast('Imported ' + (imported.tripMeta.name || 'trip'));
+            } catch (err) {
+              showToast('Invalid trip JSON file');
+            }
+            e.target.value = '';
+          };
+          reader.readAsText(file);
+        });
+      }
+
+      window.addEventListener('load', init);
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
